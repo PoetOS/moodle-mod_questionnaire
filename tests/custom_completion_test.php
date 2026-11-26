@@ -114,6 +114,38 @@ final class custom_completion_test extends \advanced_testcase {
     }
 
     /**
+     * get_state() checks for a submission with one query, however many questions the questionnaire has.
+     *
+     * @covers \mod_questionnaire\completion\custom_completion::get_state
+     */
+    public function test_get_state_does_not_load_questionnaire(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
+        $course = $this->getDataGenerator()->create_course(['enablecompletion' => 1]);
+        $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $questionnaire = $generator->create_instance([
+            'course' => $course->id,
+            'completion' => COMPLETION_TRACKING_AUTOMATIC,
+            'completionsubmit' => COMPLETION_ENABLED,
+        ]);
+        for ($i = 1; $i <= 10; $i++) {
+            $generator->create_question($questionnaire, [
+                'typeid' => QUESYESNO,
+                'surveyid' => $questionnaire->surveyid(),
+                'name' => 'Q' . $i,
+                'content' => 'Question ' . $i,
+            ]);
+        }
+        $cm = cm_info::create(get_coursemodule_from_instance('questionnaire', $questionnaire->id()));
+        $customcompletion = new custom_completion($cm, (int)$student->id);
+
+        $reads = $DB->perf_get_reads();
+        $this->assertEquals(COMPLETION_INCOMPLETE, $customcompletion->get_state('completionsubmit'));
+        $this->assertEquals(1, $DB->perf_get_reads() - $reads);
+    }
+
+    /**
      * Test for get_defined_custom_rules().
      *
      * @covers \mod_questionnaire\completion\custom_completion::get_defined_custom_rules

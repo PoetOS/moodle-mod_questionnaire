@@ -41,10 +41,11 @@ class custom_completion extends activity_custom_completion {
      * @return int
      */
     public function get_state(string $rule): int {
+        // The rule is only available when enabled, so all that is left is whether the user has submitted.
+        // Avoid building the questionnaire here; completion is checked often and only needs one query.
         $this->validate_rule($rule);
-        $questionnaire = questionnaire::from_cm($this->cm);
-        $status = $questionnaire->completionsubmit() && $questionnaire->user_has_submitted($this->userid);
-        return $status ? COMPLETION_COMPLETE : COMPLETION_INCOMPLETE;
+        $submitted = questionnaire::user_has_submitted_instance((int)$this->cm->instance, $this->userid);
+        return $submitted ? COMPLETION_COMPLETE : COMPLETION_INCOMPLETE;
     }
 
     /**

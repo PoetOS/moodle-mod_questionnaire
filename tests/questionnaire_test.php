@@ -751,4 +751,35 @@ final class questionnaire_test extends \advanced_testcase {
         $this->expectException(\moodle_exception::class);
         questionnaire::for_survey_preview($template->surveyid(), $private->id(), $course);
     }
+
+    /**
+     * user_has_submitted_instance() is true only once the user has a complete response to that questionnaire.
+     *
+     * @covers \mod_questionnaire\questionnaire::user_has_submitted_instance
+     */
+    public function test_user_has_submitted_instance(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $qgen = $generator->get_plugin_generator('mod_questionnaire');
+        $questionnaire = $qgen->create_instance(['course' => $course->id]);
+        $other = $qgen->create_instance(['course' => $course->id]);
+        $user = $generator->create_user();
+
+        $this->assertFalse(questionnaire::user_has_submitted_instance($questionnaire->id(), (int)$user->id));
+
+        $rid = $DB->insert_record('questionnaire_response', (object)[
+            'questionnaireid' => $questionnaire->id(),
+            'userid' => $user->id,
+            'submitted' => time(),
+            'complete' => 'n',
+            'grade' => 0,
+        ]);
+        $this->assertFalse(questionnaire::user_has_submitted_instance($questionnaire->id(), (int)$user->id));
+
+        $DB->set_field('questionnaire_response', 'complete', 'y', ['id' => $rid]);
+        $this->assertTrue(questionnaire::user_has_submitted_instance($questionnaire->id(), (int)$user->id));
+        $this->assertFalse(questionnaire::user_has_submitted_instance($other->id(), (int)$user->id));
+    }
 }

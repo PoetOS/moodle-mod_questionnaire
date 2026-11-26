@@ -591,6 +591,19 @@ class questionnaire {
     }
 
     /**
+     * True if the given user has at least one complete (submitted) response for the given questionnaire instance.
+     *
+     * Use this where only the answer is needed, such as the completion check, so the questionnaire is not loaded.
+     *
+     * @param int $instanceid questionnaire.id
+     * @param int $userid
+     * @return bool
+     */
+    public static function user_has_submitted_instance(int $instanceid, int $userid): bool {
+        return \mod_questionnaire\local\db\response_record::user_has_complete_response($instanceid, $userid);
+    }
+
+    /**
      * Count the number of complete submissions for this questionnaire.
      *
      * @param int|false $userid Restrict to a specific user, or false for all users.
