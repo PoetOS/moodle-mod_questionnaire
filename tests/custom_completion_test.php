@@ -140,6 +140,9 @@ final class custom_completion_test extends \advanced_testcase {
         $cm = cm_info::create(get_coursemodule_from_instance('questionnaire', $questionnaire->id()));
         $customcompletion = new custom_completion($cm, (int)$student->id);
 
+        // The first call fills core caches (such as role capabilities), which differ between Moodle versions.
+        $this->assertEquals(COMPLETION_INCOMPLETE, $customcompletion->get_state('completionsubmit'));
+
         $reads = $DB->perf_get_reads();
         $this->assertEquals(COMPLETION_INCOMPLETE, $customcompletion->get_state('completionsubmit'));
         $this->assertEquals(1, $DB->perf_get_reads() - $reads);
