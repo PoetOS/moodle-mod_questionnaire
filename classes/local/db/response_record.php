@@ -191,6 +191,35 @@ class response_record extends \core\persistent {
     }
 
     /**
+     * Count the distinct users with any response (saved or submitted) to one questionnaire instance.
+     *
+     * @param int $questionnaireid Restrict to this instance.
+     * @param int[] $groupids Restrict to members of these groups; empty means no group filter.
+     * @return int
+     */
+    public static function count_distinct_users_for_questionnaire(int $questionnaireid, array $groupids = []): int {
+        global $DB;
+
+        $params = ['questionnaireid' => $questionnaireid];
+        if (empty($groupids)) {
+            return $DB->count_records_select(
+                static::TABLE,
+                'questionnaireid = :questionnaireid',
+                $params,
+                'COUNT(DISTINCT userid)'
+            );
+        }
+
+        [$gsql, $gparams] = $DB->get_in_or_equal($groupids, SQL_PARAMS_NAMED);
+        $sql = "SELECT COUNT(DISTINCT r.userid)
+                  FROM {" . static::TABLE . "} r
+                  JOIN {groups_members} gm ON r.userid = gm.userid
+                 WHERE r.questionnaireid = :questionnaireid
+                   AND gm.groupid $gsql";
+        return $DB->count_records_sql($sql, $params + $gparams);
+    }
+
+    /**
      * Count complete responses across every questionnaire instance that points at the given (public) survey.
      *
      * @param int $surveyid The public-master survey id.

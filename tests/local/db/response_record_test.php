@@ -249,6 +249,31 @@ final class response_record_test extends \advanced_testcase {
     }
 
     /**
+     * count_distinct_users_for_questionnaire() counts each user once, for that instance and the given groups only.
+     */
+    public function test_count_distinct_users_for_questionnaire(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $qid = 9060;
+
+        $this->assertSame(0, response_record::count_distinct_users_for_questionnaire($qid));
+
+        $this->make_response($qid, 1, 'y');
+        $this->make_response($qid, 1, 'n');
+        $this->make_response($qid, 2, 'n');
+        $this->make_response($qid, 3, 'y');
+        $this->make_response($qid + 1, 4, 'y');
+        $DB->insert_record('groups_members', (object)['groupid' => 70, 'userid' => 1, 'timeadded' => time()]);
+        $DB->insert_record('groups_members', (object)['groupid' => 71, 'userid' => 2, 'timeadded' => time()]);
+        $DB->insert_record('groups_members', (object)['groupid' => 71, 'userid' => 4, 'timeadded' => time()]);
+
+        $this->assertSame(3, response_record::count_distinct_users_for_questionnaire($qid));
+        $this->assertSame(1, response_record::count_distinct_users_for_questionnaire($qid, [70]));
+        $this->assertSame(2, response_record::count_distinct_users_for_questionnaire($qid, [70, 71]));
+        $this->assertSame(1, response_record::count_distinct_users_for_questionnaire($qid + 1));
+    }
+
+    /**
      * count_complete_for_questionnaire() counts only complete responses scoped to the instance.
      */
     public function test_count_complete_for_questionnaire(): void {

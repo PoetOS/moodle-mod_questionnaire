@@ -715,36 +715,18 @@ class questionnaire_responses {
     }
 
     /**
-     * Count the number of distinct users who have a response to this questionnaire,
+     * Count the distinct users who have a response to the given questionnaire instance,
      * optionally restricted to members of one or more groups.
      *
      * Counts both saved (in-progress) and submitted responses. Callers that need
      * only submitted responses should use questionnaire::count_submissions().
      *
+     * @param int $instanceid questionnaire.id
      * @param int[] $groupids Group ids to restrict by; empty means no group filter.
      * @return int
      */
-    public function count_distinct_responders(array $groupids = []): int {
-        global $DB;
-
-        $params = ['questionnaireid' => $this->questionnaire->id()];
-
-        if (empty($groupids)) {
-            return $DB->count_records_select(
-                'questionnaire_response',
-                'questionnaireid = :questionnaireid',
-                $params,
-                'COUNT(DISTINCT userid)'
-            );
-        }
-
-        [$gsql, $gparams] = $DB->get_in_or_equal($groupids, SQL_PARAMS_NAMED);
-        $sql = "SELECT COUNT(DISTINCT qr.userid)
-                  FROM {questionnaire_response} qr
-                  JOIN {groups_members} gm ON qr.userid = gm.userid
-                 WHERE qr.questionnaireid = :questionnaireid
-                   AND gm.groupid $gsql";
-        return $DB->count_records_sql($sql, $params + $gparams);
+    public static function count_distinct_responders_for_instance(int $instanceid, array $groupids = []): int {
+        return \mod_questionnaire\local\db\response_record::count_distinct_users_for_questionnaire($instanceid, $groupids);
     }
 
     /**
