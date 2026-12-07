@@ -46,7 +46,7 @@ final class report_viewer_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
         $PAGE->set_context($questionnaire->context());
         $url = new \moodle_url('/mod/questionnaire/report.php');
 
@@ -198,7 +198,7 @@ final class report_viewer_test extends \advanced_testcase {
         [$questionnaire, $url] = $this->setup_fixture();
         $otherquestionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $questionnaire->courseid()]);
+            ->create_questionnaire(['course' => $questionnaire->courseid()]);
         $foreignrid = $DB->insert_record('questionnaire_response', [
             'questionnaireid' => $otherquestionnaire->id(),
             'submitted' => time(),
@@ -234,7 +234,7 @@ final class report_viewer_test extends \advanced_testcase {
         $this->setAdminUser();
 
         $course = $this->getDataGenerator()->create_course();
-        $questionnaire = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')->create_instance([
+        $questionnaire = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')->create_questionnaire([
             'course' => $course->id,
             'respview' => questionnaire::RESPVIEW_ALWAYS,
         ]);

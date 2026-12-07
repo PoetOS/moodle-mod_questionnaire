@@ -27,17 +27,14 @@ namespace mod_questionnaire;
 
 /**
  * Unit tests for questionnaire_generator_testcase.
- * @group mod_questionnaire
  */
+#[\PHPUnit\Framework\Attributes\Group('mod_questionnaire')]
+#[\PHPUnit\Framework\Attributes\CoversMethod(\mod_questionnaire_generator::class, 'create_questionnaire')]
 final class generator_test extends \advanced_testcase {
     /**
-     * Test generator create_instance function.
+     * Test generator create_instance function returns the module record, as core tests expect.
      *
-     * @return void
-     * @throws coding_exception
-     * @throws dml_exception
-     *
-     * @covers \mod_questionnaire\generator\
+     * @covers \mod_questionnaire_generator::create_instance
      */
     public function test_create_instance(): void {
         global $DB;
@@ -47,30 +44,54 @@ final class generator_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $this->assertFalse($DB->record_exists('questionnaire', ['course' => $course->id]));
 
-        /** @var mod_questionnaire_generator $generator */
+        /** @var \mod_questionnaire_generator $generator */
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
         $this->assertInstanceOf('mod_questionnaire_generator', $generator);
         $this->assertEquals('questionnaire', $generator->get_modulename());
 
-        $questionnaire = $generator->create_instance(['course' => $course->id]);
+        $instance = $generator->create_instance(['course' => $course->id]);
+        $this->assertInstanceOf(\stdClass::class, $instance);
+        $this->assertEquals(1, $DB->count_records('questionnaire'));
+
+        $cm = get_coursemodule_from_instance('questionnaire', $instance->id);
+        $this->assertEquals($cm->id, $instance->cmid);
+        $this->assertEquals($course->id, $instance->course);
+        $this->assertEquals('questionnaire', $cm->modname);
+        $this->assertEquals($course->id, $cm->course);
+
+        $survey = $DB->get_record('questionnaire_survey', ['id' => $instance->sid]);
+        $this->assertEquals($instance->name, $survey->name);
+        $this->assertEquals($instance->name, $survey->title);
+
+        // The core data generator returns the same record.
+        $module = $this->getDataGenerator()->create_module('questionnaire', ['course' => $course->id]);
+        $this->assertEquals($DB->get_field('questionnaire', 'id', ['id' => $module->id]), $module->id);
+        $this->assertEquals(get_coursemodule_from_instance('questionnaire', $module->id)->id, $module->cmid);
+    }
+
+    /**
+     * Test generator create_questionnaire function returns the questionnaire domain object.
+     */
+    public function test_create_questionnaire(): void {
+        global $DB;
+
+        $this->resetAfterTest(true);
+
+        $course = $this->getDataGenerator()->create_course();
+        /** @var \mod_questionnaire_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
+
+        $questionnaire = $generator->create_questionnaire(['course' => $course->id]);
+        $this->assertInstanceOf(\mod_questionnaire\questionnaire::class, $questionnaire);
         $this->assertEquals(1, $DB->count_records('questionnaire'));
 
         $cm = get_coursemodule_from_instance('questionnaire', $questionnaire->id());
         $this->assertEquals($questionnaire->id(), $cm->instance);
-        $this->assertEquals('questionnaire', $cm->modname);
-        $this->assertEquals($course->id, $cm->course);
-
-        $context = \context_module::instance($cm->id);
-        $this->assertEquals($questionnaire->coursemodule()->id, $context->instanceid);
+        $this->assertEquals($cm->id, $questionnaire->coursemodule()->id);
 
         $survey = $DB->get_record('questionnaire_survey', ['id' => $questionnaire->surveyid()]);
-        $this->assertEquals($survey->id, $questionnaire->surveyid());
         $this->assertEquals($questionnaire->name(), $survey->name);
-        $this->assertEquals($questionnaire->name(), $survey->title);
-
-        // Should test creating a public questionnaire, template questionnaire and creating one from a template.
-
-        // Should test event creation if open dates and close dates are specified?
+        $this->assertSame($questionnaire, $generator->questionnaires()[$questionnaire->id()]);
     }
 
     /**
@@ -89,7 +110,7 @@ final class generator_test extends \advanced_testcase {
 
         $course = $this->getDataGenerator()->create_course();
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
-        $questionnaire = $generator->create_instance(['course' => $course->id]);
+        $questionnaire = $generator->create_questionnaire(['course' => $course->id]);
 
         $newcontent = [
             'title' => 'New title',

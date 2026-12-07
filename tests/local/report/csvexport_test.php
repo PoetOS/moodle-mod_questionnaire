@@ -143,7 +143,7 @@ final class csvexport_test extends \advanced_testcase {
         $dg = $this->getDataGenerator();
         $course = $dg->create_course();
         $generator = $dg->get_plugin_generator('mod_questionnaire');
-        $questionnaire = $generator->create_instance([
+        $questionnaire = $generator->create_questionnaire([
             'course' => $course->id,
             'groupmode' => SEPARATEGROUPS,
             'respondenttype' => $anonymous ? 'anonymous' : 'fullname',

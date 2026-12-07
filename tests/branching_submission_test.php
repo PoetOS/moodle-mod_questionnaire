@@ -54,7 +54,7 @@ final class branching_submission_test extends \advanced_testcase {
 
         $course = $this->getDataGenerator()->create_course();
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
-        $questionnaire = $generator->create_instance(['course' => $course->id, 'navigate' => 1]);
+        $questionnaire = $generator->create_questionnaire(['course' => $course->id, 'navigate' => 1]);
 
         $qids = [];
         $position = 1;

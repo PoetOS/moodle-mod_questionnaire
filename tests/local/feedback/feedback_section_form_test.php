@@ -170,7 +170,7 @@ final class feedback_section_form_test extends \advanced_testcase {
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
-        $questionnaire = $generator->create_instance(['course' => $course->id]);
+        $questionnaire = $generator->create_questionnaire(['course' => $course->id]);
         foreach (['Q1', 'Q2'] as $name) {
             $generator->create_question($questionnaire, [
                 'surveyid' => $questionnaire->surveyid(),

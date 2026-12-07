@@ -44,7 +44,7 @@ final class question_reorder_test extends \advanced_testcase {
     private function build_questionnaire_with_questions(): array {
         $course = $this->getDataGenerator()->create_course();
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
-        $questionnaire = $generator->create_instance(['course' => $course->id]);
+        $questionnaire = $generator->create_questionnaire(['course' => $course->id]);
         $questionnaire = questionnaire::from_instanceid($questionnaire->id());
 
         $ids = [];
@@ -127,7 +127,7 @@ final class question_reorder_test extends \advanced_testcase {
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
-        $questionnaire = $generator->create_instance(['course' => $course->id]);
+        $questionnaire = $generator->create_questionnaire(['course' => $course->id]);
         $questionnaire = questionnaire::from_instanceid($questionnaire->id());
 
         $q1 = $generator->create_question($questionnaire, [
@@ -166,7 +166,7 @@ final class question_reorder_test extends \advanced_testcase {
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
         $generator->create_content($owner, ['realm' => 'public']);
         $course = $this->getDataGenerator()->create_course();
-        $user = $generator->create_instance(['course' => $course->id, 'create' => 'public-' . $owner->surveyid()]);
+        $user = $generator->create_questionnaire(['course' => $course->id, 'create' => 'public-' . $owner->surveyid()]);
         $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'editingteacher'));
 
         $this->expectException(\moodle_exception::class);

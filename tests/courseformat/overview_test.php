@@ -44,7 +44,7 @@ final class overview_test extends \advanced_testcase {
      */
     private function create_questionnaire(\stdClass $course, int $numquestions): \cm_info {
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
-        $questionnaire = $generator->create_instance(['course' => $course->id]);
+        $questionnaire = $generator->create_questionnaire(['course' => $course->id]);
         for ($i = 1; $i <= $numquestions; $i++) {
             $generator->create_question($questionnaire, [
                 'typeid' => QUESYESNO,

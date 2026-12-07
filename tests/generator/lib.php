@@ -73,9 +73,13 @@ class mod_questionnaire_generator extends testing_module_generator {
 
     /**
      * Create a questionnaire activity.
-     * @param array $record Will be changed in this function.
+     *
+     * Honours the testing_module_generator contract, since core tests call it for every module.
+     * Use create_questionnaire() to get the questionnaire domain object instead.
+     *
+     * @param array|stdClass|null $record Will be changed in this function.
      * @param array|null $options
-     * @return \mod_questionnaire\questionnaire
+     * @return stdClass The questionnaire record, with the additional field cmid.
      */
     public function create_instance($record = null, ?array $options = null) {
         $record = (object)(array)$record;
@@ -104,11 +108,21 @@ class mod_questionnaire_generator extends testing_module_generator {
         }
 
         $instance = parent::create_instance($record, (array)$options);
-        $questionnaire = \mod_questionnaire\questionnaire::from_instanceid($instance->id);
+        $this->questionnaires[$instance->id] = \mod_questionnaire\questionnaire::from_instanceid($instance->id);
 
-        $this->questionnaires[$instance->id] = $questionnaire;
+        return $instance;
+    }
 
-        return $questionnaire;
+    /**
+     * Create a questionnaire activity and return its domain object.
+     *
+     * @param array|stdClass|null $record
+     * @param array|null $options
+     * @return \mod_questionnaire\questionnaire
+     */
+    public function create_questionnaire($record = null, ?array $options = null): \mod_questionnaire\questionnaire {
+        $instance = $this->create_instance($record, $options);
+        return $this->questionnaires[$instance->id];
     }
 
     /**
@@ -207,7 +221,7 @@ class mod_questionnaire_generator extends testing_module_generator {
      * @return \mod_questionnaire\questionnaire
      */
     public function create_test_questionnaire($course, $qtype = null, $questiondata = [], $choicedata = null) {
-        $questionnaire = $this->create_instance(['course' => $course->id]);
+        $questionnaire = $this->create_questionnaire(['course' => $course->id]);
         if ($qtype !== null) {
             $questiondata['typeid'] = $qtype;
             $questiondata['surveyid'] = $questionnaire->surveyid();
@@ -729,7 +743,7 @@ class mod_questionnaire_generator extends testing_module_generator {
         $qname = 1000;
         for ($q = 0; $q < $questionnairecount; $q++) {
             foreach ($courses as $course) {
-                $questionnaire = $qdg->create_instance(['course' => $course->id]);
+                $questionnaire = $qdg->create_questionnaire(['course' => $course->id]);
                 $questionnaires[] = $questionnaire;
                 $questions = [];
                 foreach ($questiontypes as $questiontype) {

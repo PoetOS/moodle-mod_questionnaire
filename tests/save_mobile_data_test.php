@@ -58,7 +58,7 @@ final class save_mobile_data_test extends \advanced_testcase {
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $qgen = $generator->get_plugin_generator('mod_questionnaire');
-        $questionnaire = $qgen->create_instance(['course' => $course->id]);
+        $questionnaire = $qgen->create_questionnaire(['course' => $course->id]);
 
         $surveyid = $questionnaire->surveyid();
         $qgen->create_question($questionnaire, [

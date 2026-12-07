@@ -46,7 +46,7 @@ final class instance_admin_test extends \advanced_testcase {
         ]);
         // We only use the placeholder to extract a valid coursemodule id.
         $formdata = new \stdClass();
-        $formdata->coursemodule = $placeholder->coursemodule()->id;
+        $formdata->coursemodule = $placeholder->cmid;
         $formdata->course = $courseid;
         $formdata->name = $name;
         $formdata->intro = '';
@@ -123,7 +123,7 @@ final class instance_admin_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id, 'name' => 'Original']);
+            ->create_questionnaire(['course' => $course->id, 'name' => 'Original']);
 
         $data = $this->build_update_formdata($questionnaire);
         $data->name = 'Renamed';
@@ -206,7 +206,7 @@ final class instance_admin_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
 
         // Insert a stray response.
         $DB->insert_record('questionnaire_response', (object)[
@@ -244,7 +244,7 @@ final class instance_admin_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
 
         $data = new \stdClass();
         $data->id = $questionnaire->id();
@@ -275,7 +275,7 @@ final class instance_admin_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
 
         $DB->insert_record('questionnaire_response', (object)[
             'questionnaireid' => $questionnaire->id(),
@@ -305,7 +305,7 @@ final class instance_admin_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
         $DB->insert_record('questionnaire_response', (object)[
             'questionnaireid' => $questionnaire->id(),
             'userid' => 2,
@@ -331,7 +331,7 @@ final class instance_admin_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id, 'grade' => 10]);
+            ->create_questionnaire(['course' => $course->id, 'grade' => 10]);
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
         $instance = $DB->get_record('questionnaire', ['id' => $questionnaire->id()]);
         $instance->cmidnumber = '';
@@ -360,7 +360,7 @@ final class instance_admin_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         return $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id, 'respondenttype' => $respondenttype]);
+            ->create_questionnaire(['course' => $course->id, 'respondenttype' => $respondenttype]);
     }
 
     /**

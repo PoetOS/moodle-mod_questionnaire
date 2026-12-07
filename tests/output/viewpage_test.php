@@ -60,7 +60,7 @@ final class viewpage_test extends \advanced_testcase {
         if ($withquestion) {
             $instance = $generator->create_test_questionnaire($this->course, QUESYESNO, ['content' => 'Yes or no?'], []);
         } else {
-            $instance = $generator->create_instance(['course' => $this->course->id]);
+            $instance = $generator->create_questionnaire(['course' => $this->course->id]);
         }
         return questionnaire::from_instanceid($instance->id());
     }

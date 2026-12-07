@@ -36,7 +36,7 @@ final class submission_notifier_test extends \advanced_testcase {
      * Create a course, a questionnaire instance, and an enrolled student. Return both the
      * questionnaire domain object and the student so callers can wire up further state.
      *
-     * @param array $instanceopts Extra options to pass to create_instance().
+     * @param array $instanceopts Extra options to pass to create_questionnaire().
      * @return array [questionnaire, student]
      */
     private function setup_with_student(array $instanceopts = []): array {
@@ -44,7 +44,7 @@ final class submission_notifier_test extends \advanced_testcase {
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $instance = $generator->get_plugin_generator('mod_questionnaire')
-            ->create_instance(array_merge(['course' => $course->id], $instanceopts));
+            ->create_questionnaire(array_merge(['course' => $course->id], $instanceopts));
 
         $student = $generator->create_user();
         $studentrole = $DB->get_record('role', ['shortname' => 'student'], '*', MUST_EXIST);

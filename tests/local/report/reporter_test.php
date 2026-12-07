@@ -530,7 +530,7 @@ final class reporter_test extends \advanced_testcase {
 
         $course = $this->getDataGenerator()->create_course();
         $plugin = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
-        $instance = $plugin->create_instance(['course' => $course->id]);
+        $instance = $plugin->create_questionnaire(['course' => $course->id]);
         $questionnaire = questionnaire::from_instanceid($instance->id());
         $DB->update_record('questionnaire_survey', (object) [
             'id' => $questionnaire->surveyid(), 'feedbacksections' => 2, 'feedbackscores' => 1,

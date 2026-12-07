@@ -738,8 +738,8 @@ final class questionnaire_test extends \advanced_testcase {
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
         $qdg = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
-        $template = $qdg->create_instance(['course' => $course->id]);
-        $private = $qdg->create_instance(['course' => $course->id]);
+        $template = $qdg->create_questionnaire(['course' => $course->id]);
+        $private = $qdg->create_questionnaire(['course' => $course->id]);
 
         $preview = questionnaire::for_survey_preview($template->surveyid(), $template->id(), $course);
         $this->assertSame($template->id(), $preview->id());
@@ -763,8 +763,8 @@ final class questionnaire_test extends \advanced_testcase {
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $qgen = $generator->get_plugin_generator('mod_questionnaire');
-        $questionnaire = $qgen->create_instance(['course' => $course->id]);
-        $other = $qgen->create_instance(['course' => $course->id]);
+        $questionnaire = $qgen->create_questionnaire(['course' => $course->id]);
+        $other = $qgen->create_questionnaire(['course' => $course->id]);
         $user = $generator->create_user();
 
         $this->assertFalse(questionnaire::user_has_submitted_instance($questionnaire->id(), (int)$user->id));

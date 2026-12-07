@@ -297,7 +297,7 @@ final class questiontypes_test extends \advanced_testcase {
 
         $course = $this->getDataGenerator()->create_course();
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
-        $questionnaire = $generator->create_instance(['course' => $course->id]);
+        $questionnaire = $generator->create_questionnaire(['course' => $course->id]);
 
         $questiondata['typeid'] = $qtype;
         $questiondata['surveyid'] = $questionnaire->surveyid();

@@ -207,7 +207,7 @@ final class file_test extends \advanced_testcase {
     public function test_delete_responses_for_question_removes_stored_files(): void {
         $this->resetAfterTest();
         [$questionnaire, $question] = $this->make_file_questionnaire();
-        $other = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')->create_instance([
+        $other = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')->create_questionnaire([
             'course' => $this->getDataGenerator()->create_course()->id,
             'sid' => $questionnaire->surveyid(),
         ]);

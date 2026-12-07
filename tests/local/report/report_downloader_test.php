@@ -44,7 +44,7 @@ final class report_downloader_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
         $PAGE->set_context($questionnaire->context());
 
         // A freshly-created student has no downloadresponses cap.
@@ -67,7 +67,7 @@ final class report_downloader_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
         $PAGE->set_context($questionnaire->context());
 
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
@@ -136,7 +136,7 @@ final class report_downloader_test extends \advanced_testcase {
 
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id, 'respondenttype' => 'fullname']);
+            ->create_questionnaire(['course' => $course->id, 'respondenttype' => 'fullname']);
         $PAGE->set_context($questionnaire->context());
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
         try {
@@ -222,7 +222,7 @@ final class report_downloader_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
         $PAGE->set_context($questionnaire->context());
         $renderer = $PAGE->get_renderer('mod_questionnaire');
         $downloader = new report_downloader($questionnaire, $renderer);
@@ -288,7 +288,7 @@ final class report_downloader_test extends \advanced_testcase {
         global $PAGE;
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id, 'respondenttype' => 'anonymous']);
+            ->create_questionnaire(['course' => $course->id, 'respondenttype' => 'anonymous']);
         $PAGE->set_context($questionnaire->context());
         return $questionnaire;
     }

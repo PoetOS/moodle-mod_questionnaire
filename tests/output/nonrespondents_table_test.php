@@ -48,7 +48,7 @@ final class nonrespondents_table_test extends \advanced_testcase {
         global $DB;
         $this->course = $this->getDataGenerator()->create_course();
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
-        $instance = $generator->create_instance(['course' => $this->course->id]);
+        $instance = $generator->create_questionnaire(['course' => $this->course->id]);
         $DB->set_field('questionnaire', 'resume', $resume ? 1 : 0, ['id' => $instance->id()]);
         return questionnaire::from_instanceid($instance->id());
     }

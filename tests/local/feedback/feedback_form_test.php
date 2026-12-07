@@ -45,7 +45,7 @@ final class feedback_form_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $instance = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
         $instance->feedback()->update_settings(['feedbacksections' => 2]);
         $questionnaire = questionnaire::from_instanceid($instance->id());
         $PAGE->set_context($questionnaire->context());

@@ -367,9 +367,9 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
         $this->setAdminUser();
         $dg = $this->getDataGenerator();
         $qdg = $dg->get_plugin_generator('mod_questionnaire');
-        $owner = $qdg->create_instance(['course' => $dg->create_course()->id]);
+        $owner = $qdg->create_questionnaire(['course' => $dg->create_course()->id]);
         $qdg->create_content($owner, ['realm' => 'public']);
-        $other = $qdg->create_instance(['course' => $dg->create_course()->id, 'create' => 'public-' . $owner->surveyid()]);
+        $other = $qdg->create_questionnaire(['course' => $dg->create_course()->id, 'create' => 'public-' . $owner->surveyid()]);
         $owner = questionnaire::from_instanceid($owner->id());
         $other = questionnaire::from_instanceid($other->id());
         $this->assertTrue($owner->survey_is_public_master());
