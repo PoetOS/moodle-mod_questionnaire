@@ -204,6 +204,40 @@ class behat_mod_questionnaire extends behat_base {
     }
 
     /**
+     * Drags an element with the mouse held down long enough for a real drag, then drops it on another.
+     *
+     * Core's "I drag ... and I drop it in ..." step is quicker than core/sortable_list's 500 ms delay
+     * before it creates the drag proxy, so it never tests a drop while the proxy is in the list.
+     *
+     * @When /^I hold and drag "([^"]*)" "([^"]*)" and I drop it on "([^"]*)" "([^"]*)"$/
+     *
+     * @param string $source The element to drag.
+     * @param string $sourcetype The selector type of the element to drag.
+     * @param string $target The element to drop it on.
+     * @param string $targettype The selector type of the element to drop it on.
+     */
+    public function i_hold_and_drag_and_i_drop_it_on(string $source, string $sourcetype, string $target, string $targettype): void {
+        if (!$this->running_javascript()) {
+            throw new \Behat\Mink\Exception\DriverException('Drag and drop steps require javascript');
+        }
+
+        $webdriver = $this->getSession()->getDriver()->getWebDriver();
+        $sourcenode = $webdriver->findElement(
+            \Facebook\WebDriver\WebDriverBy::xpath($this->find($sourcetype, $source)->getXpath())
+        );
+        $targetnode = $webdriver->findElement(
+            \Facebook\WebDriver\WebDriverBy::xpath($this->find($targettype, $target)->getXpath())
+        );
+
+        $webdriver->action()->clickAndHold($sourcenode)->perform();
+        // Hold past core/sortable_list's 500 ms delay so it creates the drag proxy, as a real drag does.
+        usleep(1000000);
+        $webdriver->action()->moveToElement($targetnode)->perform();
+        $webdriver->action()->release()->perform();
+        $this->wait_for_pending_js();
+    }
+
+    /**
      * Adds a questions and responses to the questionnaire with the provided name.
      *
      * @Given /^"([^"]*)" has questions and responses$/
