@@ -51,10 +51,10 @@ class form_options {
      */
     public static function response_viewer(): array {
         return [
+            questionnaire::RESPVIEW_NEVER        => get_string('responseviewstudentsnever', 'questionnaire'),
             questionnaire::RESPVIEW_WHENANSWERED => get_string('responseviewstudentswhenanswered', 'questionnaire'),
             questionnaire::RESPVIEW_WHENCLOSED   => get_string('responseviewstudentswhenclosed', 'questionnaire'),
             questionnaire::RESPVIEW_ALWAYS       => get_string('responseviewstudentsalways', 'questionnaire'),
-            questionnaire::RESPVIEW_NEVER        => get_string('responseviewstudentsnever', 'questionnaire'),
         ];
     }
 
