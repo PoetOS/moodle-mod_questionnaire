@@ -245,7 +245,7 @@ final class survey_view_builder_test extends \advanced_testcase {
 
         $course = $this->getDataGenerator()->create_course();
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
-        $instance = questionnaire::from_instanceid($generator->create_instance(['course' => $course->id])->id());
+        $instance = questionnaire::from_instanceid($generator->create_questionnaire(['course' => $course->id])->id());
 
         $renderer = $PAGE->get_renderer('mod_questionnaire');
         $page = page::complete();
@@ -831,7 +831,7 @@ final class survey_view_builder_test extends \advanced_testcase {
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $plugin = $generator->get_plugin_generator('mod_questionnaire');
-        $instance = $plugin->create_instance(['course' => $course->id]);
+        $instance = $plugin->create_questionnaire(['course' => $course->id]);
         $sid = $instance->surveyid();
         // Two questions come before the page break so it is treated as a real section break.
         $plugin->create_question($instance, ['surveyid' => $sid, 'name' => 'Q1', 'typeid' => QUESYESNO,

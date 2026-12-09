@@ -136,7 +136,7 @@ final class mobile_test extends \advanced_testcase {
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $questionnaire = $generator->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
 
         $result = mobile::mobile_view_activity([
             'cmid'           => $questionnaire->coursemodule()->id,

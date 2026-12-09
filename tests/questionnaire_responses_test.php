@@ -121,7 +121,7 @@ final class questionnaire_responses_test extends \advanced_testcase {
         $course = $generator->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
 
         // Set removeafter to 1 hour.
         $onehoursecs = HOURSECS;
@@ -155,7 +155,7 @@ final class questionnaire_responses_test extends \advanced_testcase {
         $course = $generator->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
 
         // Set removeafter to 1 day.
         $DB->set_field('questionnaire', 'removeafter', DAYSECS, ['id' => $questionnaire->id()]);
@@ -188,7 +188,7 @@ final class questionnaire_responses_test extends \advanced_testcase {
         $course = $generator->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
 
         // Explicitly set removeafter to 0 (disabled).
         $DB->set_field('questionnaire', 'removeafter', 0, ['id' => $questionnaire->id()]);
@@ -222,7 +222,7 @@ final class questionnaire_responses_test extends \advanced_testcase {
         $course = $generator->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
 
         $DB->set_field('questionnaire', 'removeafter', HOURSECS, ['id' => $questionnaire->id()]);
 
@@ -261,7 +261,7 @@ final class questionnaire_responses_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
 
         $cm = get_coursemodule_from_instance('questionnaire', $questionnaire->id(), $course->id, false, MUST_EXIST);
 
@@ -284,7 +284,7 @@ final class questionnaire_responses_test extends \advanced_testcase {
         $course = $generator->create_course();
         $questionnaire = $generator
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
 
         $student1 = $generator->create_user();
         $student2 = $generator->create_user();
@@ -316,7 +316,7 @@ final class questionnaire_responses_test extends \advanced_testcase {
         $course = $generator->create_course();
         $questionnaire = $generator
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
 
         $student1 = $generator->create_user();
         $student2 = $generator->create_user();
@@ -355,7 +355,7 @@ final class questionnaire_responses_test extends \advanced_testcase {
         $course = $generator->create_course();
         $questionnaire = $generator
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
 
         $studentrole = $DB->get_record('role', ['shortname' => 'student'], '*', MUST_EXIST);
         $students = [];
@@ -401,7 +401,7 @@ final class questionnaire_responses_test extends \advanced_testcase {
         $course = $generator->create_course();
         $questionnaire = $generator
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
         $studentrole = $DB->get_record('role', ['shortname' => 'student'], '*', MUST_EXIST);
         for ($i = 0; $i < 3; $i++) {
             $generator->enrol_user($generator->create_user()->id, $course->id, $studentrole->id);
@@ -428,8 +428,8 @@ final class questionnaire_responses_test extends \advanced_testcase {
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $qgen = $generator->get_plugin_generator('mod_questionnaire');
-        $questionnaire = $qgen->create_instance(['course' => $course->id]);
-        $other = $qgen->create_instance(['course' => $course->id]);
+        $questionnaire = $qgen->create_questionnaire(['course' => $course->id]);
+        $other = $qgen->create_questionnaire(['course' => $course->id]);
 
         $this->assertSame(0, questionnaire_responses::count_distinct_responders_for_instance($questionnaire->id()));
 
@@ -470,7 +470,7 @@ final class questionnaire_responses_test extends \advanced_testcase {
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $questionnaire = $generator->get_plugin_generator('mod_questionnaire')
-            ->create_instance(array_merge(['course' => $course->id], $instancefields));
+            ->create_questionnaire(array_merge(['course' => $course->id], $instancefields));
         $sid = $questionnaire->surveyid();
 
         $mkrow = function (int $surveyid, int $position, int $typeid, string $name) use ($DB): int {

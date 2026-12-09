@@ -45,7 +45,7 @@ final class feedback_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         return $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
     }
 
     /**
@@ -235,7 +235,7 @@ final class feedback_test extends \advanced_testcase {
         $own = section::new_section($questionnaire->surveyid(), 'Own');
         $course = $this->getDataGenerator()->create_course();
         $other = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
         $foreign = section::new_section($other->surveyid(), 'Foreign');
 
         $this->assertSame('Own', $questionnaire->feedback()->section($own->id)->sectionlabel);

@@ -42,7 +42,7 @@ final class gradebook_test extends \advanced_testcase {
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $questionnaire = $generator->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id, 'grade' => $grade]);
+            ->create_questionnaire(['course' => $course->id, 'grade' => $grade]);
         return [$course, $questionnaire];
     }
 

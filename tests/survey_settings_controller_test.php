@@ -43,7 +43,7 @@ final class survey_settings_controller_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         return $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
     }
 
     /**

@@ -79,12 +79,12 @@ final class restore_survey_test extends \advanced_testcase {
 
         $generator = $this->getDataGenerator();
         $qgenerator = $generator->get_plugin_generator('mod_questionnaire');
-        $owner = $qgenerator->create_instance(['course' => $generator->create_course()->id]);
+        $owner = $qgenerator->create_questionnaire(['course' => $generator->create_course()->id]);
         $publicsid = $owner->surveyid();
         $DB->set_field('questionnaire_survey', 'realm', 'public', ['id' => $publicsid]);
 
         $course = $generator->create_course();
-        $created = $qgenerator->create_instance(['course' => $course->id]);
+        $created = $qgenerator->create_questionnaire(['course' => $course->id]);
         $DB->set_field('questionnaire', 'sid', $publicsid, ['id' => $created->id()]);
 
         return [$publicsid, $course, get_coursemodule_from_instance('questionnaire', $created->id())];

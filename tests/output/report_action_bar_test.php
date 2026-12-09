@@ -64,7 +64,7 @@ final class report_action_bar_test extends \advanced_testcase {
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $plugingen = $generator->get_plugin_generator('mod_questionnaire');
-        $questionnaire = $plugingen->create_instance([
+        $questionnaire = $plugingen->create_questionnaire([
             'course' => $course->id,
             'qtype' => 5,
             'respview' => $respview,

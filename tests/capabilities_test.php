@@ -260,7 +260,7 @@ final class capabilities_test extends \advanced_testcase {
 
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
-        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_instance(['course' => $course->id]);
+        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_questionnaire(['course' => $course->id]);
 
         $teacher = $generator->create_user();
         $student = $generator->create_user();
@@ -283,7 +283,7 @@ final class capabilities_test extends \advanced_testcase {
 
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
-        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_instance(['course' => $course->id]);
+        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_questionnaire(['course' => $course->id]);
 
         $teacher = $generator->create_user();
         $student = $generator->create_user();
@@ -306,7 +306,7 @@ final class capabilities_test extends \advanced_testcase {
 
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
-        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_instance(['course' => $course->id]);
+        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_questionnaire(['course' => $course->id]);
 
         $student = $generator->create_user();
         $studentrole = $DB->get_record('role', ['shortname' => 'student'], '*', MUST_EXIST);
@@ -326,7 +326,7 @@ final class capabilities_test extends \advanced_testcase {
 
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
-        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_instance(['course' => $course->id]);
+        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_questionnaire(['course' => $course->id]);
 
         $teacher = $generator->create_user();
         $student = $generator->create_user();
@@ -351,7 +351,7 @@ final class capabilities_test extends \advanced_testcase {
 
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
-        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_instance(['course' => $course->id]);
+        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_questionnaire(['course' => $course->id]);
 
         $student = $generator->create_user();
         $guest = $generator->create_user();
@@ -372,7 +372,7 @@ final class capabilities_test extends \advanced_testcase {
 
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
-        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_instance(['course' => $course->id]);
+        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_questionnaire(['course' => $course->id]);
 
         $student = $generator->create_user();
         $studentrole = $DB->get_record('role', ['shortname' => 'student'], '*', MUST_EXIST);
@@ -391,7 +391,7 @@ final class capabilities_test extends \advanced_testcase {
 
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
-        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_instance(['course' => $course->id]);
+        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_questionnaire(['course' => $course->id]);
 
         $teacher = $generator->create_user();
         $student = $generator->create_user();
@@ -414,7 +414,7 @@ final class capabilities_test extends \advanced_testcase {
 
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
-        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_instance(['course' => $course->id]);
+        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_questionnaire(['course' => $course->id]);
 
         $teacher = $generator->create_user();
         $student = $generator->create_user();
@@ -437,7 +437,7 @@ final class capabilities_test extends \advanced_testcase {
 
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
-        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_instance(['course' => $course->id]);
+        $instance = $generator->get_plugin_generator('mod_questionnaire')->create_questionnaire(['course' => $course->id]);
 
         $teacher = $generator->create_user();
         $student = $generator->create_user();
@@ -521,7 +521,7 @@ final class capabilities_test extends \advanced_testcase {
         [, , , $recordid] = $this->make_file_answer();
         $this->setAdminUser();
         $other = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $this->getDataGenerator()->create_course()->id]);
+            ->create_questionnaire(['course' => $this->getDataGenerator()->create_course()->id]);
         $this->assertFalse($other->capabilities()->can_view_response_file($recordid));
     }
 
@@ -560,7 +560,7 @@ final class capabilities_test extends \advanced_testcase {
         $this->setAdminUser();
         $dg = $this->getDataGenerator();
         $course = $dg->create_course();
-        $questionnaire = $dg->get_plugin_generator('mod_questionnaire')->create_instance([
+        $questionnaire = $dg->get_plugin_generator('mod_questionnaire')->create_questionnaire([
             'course' => $course->id,
             'groupmode' => $groupmode,
             'respview' => $respview,
@@ -708,7 +708,7 @@ final class capabilities_test extends \advanced_testcase {
     public function test_can_open_report_as_teacher(): void {
         $this->resetAfterTest();
         [$questionnaire, $course, , $rids] = $this->make_group_responses(NOGROUPS);
-        $other = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')->create_instance([
+        $other = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')->create_questionnaire([
             'course' => $course->id,
         ]);
         $otherrid = \mod_questionnaire\local\response\response::create($other->id(), get_admin()->id)->id();
@@ -757,7 +757,7 @@ final class capabilities_test extends \advanced_testcase {
     public function test_can_view_response_for_public_survey_instances(): void {
         $this->resetAfterTest();
         [$owner, $user] = $this->make_shared_public_survey();
-        $unrelated = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')->create_instance([
+        $unrelated = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')->create_questionnaire([
             'course' => $user->courseid(),
         ]);
         $rids = [];
@@ -786,9 +786,9 @@ final class capabilities_test extends \advanced_testcase {
         $this->setAdminUser();
         $dg = $this->getDataGenerator();
         $qdg = $dg->get_plugin_generator('mod_questionnaire');
-        $owner = $qdg->create_instance(['course' => $dg->create_course()->id]);
+        $owner = $qdg->create_questionnaire(['course' => $dg->create_course()->id]);
         $qdg->create_content($owner, ['realm' => 'public']);
-        $user = $qdg->create_instance(['course' => $dg->create_course()->id, 'create' => 'public-' . $owner->surveyid()]);
+        $user = $qdg->create_questionnaire(['course' => $dg->create_course()->id, 'create' => 'public-' . $owner->surveyid()]);
         return [questionnaire::from_instanceid($owner->id()), questionnaire::from_instanceid($user->id())];
     }
 

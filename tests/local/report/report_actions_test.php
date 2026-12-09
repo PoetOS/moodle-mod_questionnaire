@@ -43,7 +43,7 @@ final class report_actions_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
         $PAGE->set_context($questionnaire->context());
 
         $rid = $DB->insert_record('questionnaire_response', (object)[
@@ -82,7 +82,7 @@ final class report_actions_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
         $PAGE->set_context($questionnaire->context());
 
         $renderer = $PAGE->get_renderer('mod_questionnaire');
@@ -101,8 +101,8 @@ final class report_actions_test extends \advanced_testcase {
 
         $course = $this->getDataGenerator()->create_course();
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
-        $questionnaire = $generator->create_instance(['course' => $course->id]);
-        $other = $generator->create_instance(['course' => $this->getDataGenerator()->create_course()->id]);
+        $questionnaire = $generator->create_questionnaire(['course' => $course->id]);
+        $other = $generator->create_questionnaire(['course' => $this->getDataGenerator()->create_course()->id]);
         $PAGE->set_context($questionnaire->context());
 
         $rid = $DB->insert_record('questionnaire_response', (object)[
@@ -134,7 +134,7 @@ final class report_actions_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
         $PAGE->set_context($questionnaire->context());
 
         $ridone = $DB->insert_record('questionnaire_response', (object)[
@@ -184,7 +184,7 @@ final class report_actions_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
         $PAGE->set_context($questionnaire->context());
 
         $renderer = $PAGE->get_renderer('mod_questionnaire');
@@ -208,7 +208,7 @@ final class report_actions_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id, 'respondenttype' => $respondenttype]);
+            ->create_questionnaire(['course' => $course->id, 'respondenttype' => $respondenttype]);
         $PAGE->set_context($questionnaire->context());
         $rid = $DB->insert_record('questionnaire_response', (object)[
             'questionnaireid' => $questionnaire->id(),

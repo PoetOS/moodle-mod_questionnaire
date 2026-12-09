@@ -57,7 +57,7 @@ final class question_delete_confirmation_test extends \advanced_testcase {
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
-        $instance = $generator->create_instance(['course' => $course->id]);
+        $instance = $generator->create_questionnaire(['course' => $course->id]);
         $DB->set_field('questionnaire', 'navigate', $navigate ? 1 : 0, ['id' => $instance->id()]);
         $questionnaire = questionnaire::from_instanceid($instance->id());
 

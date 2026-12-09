@@ -77,7 +77,7 @@ final class survey_header_test extends \advanced_testcase {
         $this->resetAfterTest();
         $course = $this->getDataGenerator()->create_course();
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
-        $instance = $generator->create_instance(['course' => $course->id]);
+        $instance = $generator->create_questionnaire(['course' => $course->id]);
         $DB->update_record('questionnaire_survey', (object)[
             'id' => $instance->surveyid(),
             'title' => 'Tom & Jerry',
@@ -101,7 +101,7 @@ final class survey_header_test extends \advanced_testcase {
         $this->resetAfterTest();
         $course = $this->getDataGenerator()->create_course();
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
-        $instance = $generator->create_instance(['course' => $course->id]);
+        $instance = $generator->create_questionnaire(['course' => $course->id]);
         $DB->update_record('questionnaire_survey', (object)['id' => $instance->surveyid(), 'title' => '', 'subtitle' => '',
             'info' => '']);
         $questionnaire = questionnaire::from_instanceid($instance->id());
@@ -193,7 +193,7 @@ final class survey_header_test extends \advanced_testcase {
         global $DB;
         $this->resetAfterTest();
         $this->setAdminUser();
-        $questionnaire = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')->create_instance([
+        $questionnaire = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')->create_questionnaire([
             'course' => $this->getDataGenerator()->create_course()->id,
         ]);
         $html = '<details><summary>More</summary><p>Detail</p></details><iframe src="https://example.com/embed"></iframe>';

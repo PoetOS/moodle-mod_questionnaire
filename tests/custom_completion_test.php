@@ -91,7 +91,7 @@ final class custom_completion_test extends \advanced_testcase {
 
         $course = $this->getDataGenerator()->create_course(['enablecompletion' => 1]);
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
-        $questionnaire = $generator->create_instance(['course' => $course->id, 'completion' => COMPLETION_TRACKING_AUTOMATIC,
+        $questionnaire = $generator->create_questionnaire(['course' => $course->id, 'completion' => COMPLETION_TRACKING_AUTOMATIC,
             $rule => $available]);
 
         $questiondata['typeid'] = 1;
@@ -124,7 +124,7 @@ final class custom_completion_test extends \advanced_testcase {
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
         $course = $this->getDataGenerator()->create_course(['enablecompletion' => 1]);
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
-        $questionnaire = $generator->create_instance([
+        $questionnaire = $generator->create_questionnaire([
             'course' => $course->id,
             'completion' => COMPLETION_TRACKING_AUTOMATIC,
             'completionsubmit' => COMPLETION_ENABLED,

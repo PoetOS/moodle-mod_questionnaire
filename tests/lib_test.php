@@ -128,7 +128,7 @@ final class lib_test extends \advanced_testcase {
         /** @var mod_questionnaire_generator $generator */
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
         /** @var questionnaire $questionnaire */
-        $questionnaire = $generator->create_instance(['course' => $course->id]);
+        $questionnaire = $generator->create_questionnaire(['course' => $course->id]);
 
         $qid = $questionnaire->id();
         $this->assertTrue($qid > 0);

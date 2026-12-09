@@ -43,7 +43,7 @@ final class settings_form_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
         $PAGE->set_context($questionnaire->context());
 
         $form = new settings_form('qsettings.php', ['questionnaire' => $questionnaire]);
@@ -85,7 +85,7 @@ final class settings_form_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $questionnaire = $this->getDataGenerator()
             ->get_plugin_generator('mod_questionnaire')
-            ->create_instance(['course' => $course->id]);
+            ->create_questionnaire(['course' => $course->id]);
         $PAGE->set_context($questionnaire->context());
 
         $form = new settings_form('qsettings.php', ['questionnaire' => $questionnaire]);
