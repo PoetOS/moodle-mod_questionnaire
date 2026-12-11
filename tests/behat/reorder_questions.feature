@@ -2,7 +2,7 @@
 Feature: Reorder questions on the manage-questions page
   In order to arrange the questions in a questionnaire
   As a teacher
-  I need to move questions using the drag handle's move dialogue
+  I need to move questions by dragging them or with the drag handle's move dialogue
 
   Background:
     Given the following "users" exist:
@@ -48,6 +48,18 @@ Feature: Reorder questions on the manage-questions page
     And "[Yes/No] (Q1)" "list_item" should appear before "[Yes/No] (Q3)" "list_item"
     And "[Yes/No] (Q3)" "list_item" should appear before "[Yes/No] (Q2)" "list_item"
     And I should see "position 2" in the "[Yes/No] (Q3)" "list_item"
+
+  @javascript
+  Scenario: Drag a question with the mouse and the new order persists
+    Given I add a "Yes/No" question and I fill the form with:
+      | Question Name | Q3                  |
+      | Yes           | y                   |
+      | Question Text | Do you own a boat?  |
+    When I hold and drag "Move [Yes/No] (Q3)" "button" and I drop it on "[Yes/No] (Q1)" "list_item"
+    Then "Question moved" "toast_message" should be visible
+    And "[Yes/No] (Q3)" "list_item" should appear before "[Yes/No] (Q2)" "list_item"
+    And I reload the page
+    And "[Yes/No] (Q3)" "list_item" should appear before "[Yes/No] (Q2)" "list_item"
 
   @javascript
   Scenario: Move a question to the top of the list

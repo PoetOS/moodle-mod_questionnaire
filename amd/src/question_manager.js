@@ -36,7 +36,9 @@ function(SortableList, Ajax, Notification, Str, Toast) {
 
     var SELECTORS = {
         list: '[data-region="question-list"]',
-        row: '[data-question-id]',
+        // During a mouse drag, core/sortable_list appends a clone of the dragged row (the proxy) to the list,
+        // and only removes it after the drop event, so leave it out or its question id is sent twice.
+        row: '[data-question-id]:not(.sortable-list-is-dragged)',
         positionBadge: '[data-region="position-badge"]'
     };
 
