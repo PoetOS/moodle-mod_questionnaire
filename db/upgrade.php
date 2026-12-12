@@ -1513,5 +1513,11 @@ function xmldb_questionnaire_upgrade($oldversion = 0) {
         upgrade_mod_savepoint(true, 2026113102.01, 'questionnaire');
     }
 
+    if ($oldversion < 2026113102.02) {
+        // Remove questions saved without a type when a questionnaire was created from a template or a copy.
+        questionnaire_upgrade_delete_untyped_questions();
+        upgrade_mod_savepoint(true, 2026113102.02, 'questionnaire');
+    }
+
     return true;
 }

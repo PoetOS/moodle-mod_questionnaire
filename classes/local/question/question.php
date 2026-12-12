@@ -1139,6 +1139,31 @@ abstract class question {
     }
 
     /**
+     * Create a copy of this question, with its choices, in a survey.
+     *
+     * The copy's choices are added in the same order as this question's choices. A question type that stores
+     * other data of its own should override this, call it, and then copy that data.
+     *
+     * @param int $surveyid The survey the copy belongs to.
+     * @param int $position The copy's position in that survey.
+     * @return question The copy.
+     */
+    public function duplicate(int $surveyid, int $position): question {
+        $data = $this->record->to_record();
+        unset($data->id);
+        $data->surveyid = $surveyid;
+        $data->position = $position;
+        $record = new question_record(0, $data);
+        $record->create();
+
+        $copy = self::question_builder($record->get('typeid'), (int)$record->get('id'), $this->context);
+        foreach ($this->choices as $choice) {
+            $copy->add_choice((object)['questionid' => $copy->id(), 'content' => $choice->content, 'value' => $choice->value]);
+        }
+        return $copy;
+    }
+
+    /**
      * Delete the choice from the question object and the database.
      * @param int|\stdClass $choice Either the integer id of the choice, or the choice record.
      */

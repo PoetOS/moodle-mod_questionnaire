@@ -101,6 +101,45 @@ Feature: Questionnaires can be public, private or template
     And I am on the "Questionnaire from public" "mod_questionnaire > view" page logged in as "student1"
     Then I should see "This questionnaire is no longer available. Ask your teacher to delete it."
 
+  @javascript
+  Scenario: Add a questionnaire from a template questionnaire
+    Given the following "users" exist:
+      | username | firstname | lastname | email                |
+      | manager1 | Manager   | 1        | manager1@example.com |
+      | student1 | Student   | 1        | student1@example.com |
+    And the following "courses" exist:
+      | fullname | shortname | category |
+      | Course 1 | C1        | 0        |
+      | Course 2 | C2        | 0        |
+    And the following "course enrolments" exist:
+      | user     | course | role    |
+      | manager1 | C1     | manager |
+      | manager1 | C2     | manager |
+      | student1 | C2     | student |
+    And the following "activities" exist:
+      | activity      | name               | description                    | course | idnumber       |
+      | questionnaire | Test questionnaire | Test questionnaire description | C1     | questionnaire0 |
+    And I am on the "Test questionnaire" "mod_questionnaire > questions" page logged in as "manager1"
+    And I add a "Check Boxes" question and I fill the form with:
+      | Question Name         | Q1                             |
+      | Yes                   | y                              |
+      | Min. forced responses | 1                              |
+      | Max. forced responses | 2                              |
+      | Question Text         | Select one or two choices only |
+      | Possible answers      | One,Two,Three,Four             |
+    And I am on the "Test questionnaire" "mod_questionnaire > advsettings" page
+    And I set the field "id_realm" to "template"
+    And I press "Save and return to course"
+    And I add a questionnaire activity to course "Course 2" section "1"
+    And I expand all fieldsets
+    And I set the field "name" to "Questionnaire from template"
+    And I click on "Test questionnaire [Course 1]" "radio"
+    And I press "Save and return to course"
+    When I am on the "Questionnaire from template" "mod_questionnaire > view" page logged in as "student1"
+    And I click on "Answer the questions..." "link"
+    Then I should see "Select one or two choices only"
+    And I should see "Three"
+
   @javascript @_switch_window
   Scenario: Test view questions in print blank page.
     Given the following "users" exist:
