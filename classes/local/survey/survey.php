@@ -1016,31 +1016,10 @@ class survey {
         $qidarray = [];
         $cidarray = [];
         foreach ($questions as $question) {
-            $oldid = $question->id();
-            $newq = new question_record();
-            $newq->set('surveyid', $newsid);
-            $newq->set('position', $pos++);
-            foreach (
-                ['name', 'typeid', 'resultid', 'length', 'precise',
-                'content', 'required', 'deleted', 'extradata'] as $f
-            ) {
-                if (isset($question->$f)) {
-                    $newq->set($f, $question->$f);
-                }
-            }
-            $newq->set('contenttrust', $question->content_trust());
-            $newq->create();
-            $newqid = $newq->get('id');
-            $qidarray[$oldid] = $newqid;
-
-            foreach ($question->choices as $oldcid => $choice) {
-                $newchoice = new choice_record();
-                $newchoice->set('questionid', $newqid);
-                $newchoice->set('content', $choice->content);
-                $newchoice->set('value', $choice->value);
-                $newchoice->create();
-                $cidarray[$oldcid] = $newchoice->get('id');
-            }
+            $copy = $question->duplicate($newsid, $pos++);
+            $qidarray[$question->id()] = $copy->id();
+            // The copy's choices are in the same order as the original's.
+            $cidarray += array_combine(array_keys($question->choices), array_keys($copy->choices));
         }
 
         foreach (dependency_record::get_for_survey($oldsid) as $dep) {

@@ -37,10 +37,9 @@ require_once($CFG->dirroot . '/mod/questionnaire/tests/local/survey/survey_testa
 
 /**
  * Unit tests for mod_questionnaire\local\survey\survey.
- *
- * @group mod_questionnaire
- * @covers \mod_questionnaire\local\survey\survey
  */
+#[\PHPUnit\Framework\Attributes\Group('mod_questionnaire')]
+#[\PHPUnit\Framework\Attributes\CoversClass(survey::class)]
 final class survey_test extends \advanced_testcase {
     // Helpers.
 
@@ -1362,5 +1361,59 @@ final class survey_test extends \advanced_testcase {
         $newsection = $DB->get_record('questionnaire_fb_sections', ['surveyid' => $newsid]);
         $this->assertEquals(1, $newsection->sectionheadingtrust);
         $this->assertEquals(1, $DB->get_field('questionnaire_feedback', 'feedbacktexttrust', ['sectionid' => $newsection->id]));
+    }
+
+    /**
+     * Copying a survey (as when creating a questionnaire from a template) copies each question's own fields.
+     */
+    public function test_copy_survey_copies_question_fields(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
+        $template = $generator->create_questionnaire(['course' => $course->id]);
+        $generator->create_content($template, ['realm' => 'template']);
+        $sid = $template->surveyid();
+        $generator->create_question($template, [
+            'surveyid' => $sid, 'typeid' => QUESYESNO, 'name' => 'Q1', 'content' => 'Do you agree?', 'required' => 'y',
+        ]);
+        $generator->create_question($template, [
+            'surveyid' => $sid, 'typeid' => QUESTEXT, 'name' => 'Q2', 'content' => 'Your name', 'length' => 20, 'precise' => 25,
+        ]);
+        $generator->create_question($template, [
+            'surveyid' => $sid, 'typeid' => QUESRADIO, 'name' => 'Q3', 'content' => 'Pick one',
+        ], ['One', 'Two']);
+
+        $newsid = survey::copy_survey(
+            (new survey_record($sid))->to_record(),
+            survey::load_questions_for_survey($sid),
+            (int)$course->id
+        );
+
+        $fields = ['typeid', 'name', 'content', 'required', 'length', 'precise', 'deleted', 'extradata'];
+        $questionfields = function (int $surveyid) use ($DB, $fields): array {
+            $rows = $DB->get_records('questionnaire_question', ['surveyid' => $surveyid], 'position');
+            return array_map(fn($row) => array_intersect_key((array)$row, array_flip($fields)), array_values($rows));
+        };
+        $this->assertNotEquals($sid, $newsid);
+        $this->assertEquals($questionfields($sid), $questionfields($newsid));
+
+        $choices = function (int $surveyid) use ($DB): array {
+            return array_values($DB->get_records_sql_menu(
+                "SELECT c.id, c.content FROM {questionnaire_quest_choice} c
+                   JOIN {questionnaire_question} q ON q.id = c.questionid
+                  WHERE q.surveyid = ? ORDER BY c.id",
+                [$surveyid]
+            ));
+        };
+        $this->assertEquals(['One', 'Two'], $choices($newsid));
+
+        // The copied questions must load, as they do when the new questionnaire is opened.
+        $questions = survey::load_questions_for_survey($newsid);
+        $this->assertEquals(
+            [QUESYESNO, QUESTEXT, QUESRADIO],
+            array_values(array_map(fn($question) => $question->typeid(), $questions))
+        );
     }
 }

@@ -100,3 +100,25 @@ function questionnaire_upgrade_delete_unowned_answers(): void {
         $DB->delete_records($table, ['responseid' => 0]);
     }
 }
+
+/**
+ * Delete questions saved without a question type, with their choices and dependencies.
+ *
+ * Creating a questionnaire from a template or a copy saved its questions without their type, name or text.
+ * Such questions stop the questionnaire from opening and their content cannot be recovered.
+ */
+function questionnaire_upgrade_delete_untyped_questions(): void {
+    global $DB;
+
+    $questionids = $DB->get_fieldset('questionnaire_question', 'id', ['typeid' => 0]);
+    foreach (array_chunk($questionids, 1000) as $chunk) {
+        [$insql, $params] = $DB->get_in_or_equal($chunk);
+        $DB->delete_records_select('questionnaire_quest_choice', "questionid $insql", $params);
+        $DB->delete_records_select(
+            'questionnaire_dependency',
+            "questionid $insql OR dependquestionid $insql",
+            array_merge($params, $params)
+        );
+        $DB->delete_records_select('questionnaire_question', "id $insql", $params);
+    }
+}

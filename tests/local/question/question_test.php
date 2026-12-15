@@ -26,11 +26,11 @@
 namespace mod_questionnaire\local\question;
 
 /**
- * Unit tests for mod_questionnaire\local\question\question::form_update.
- *
- * @group mod_questionnaire
- * @covers \mod_questionnaire\local\question\question::form_update
+ * Unit tests for mod_questionnaire\local\question\question.
  */
+#[\PHPUnit\Framework\Attributes\Group('mod_questionnaire')]
+#[\PHPUnit\Framework\Attributes\CoversMethod(question::class, 'form_update')]
+#[\PHPUnit\Framework\Attributes\CoversMethod(question::class, 'duplicate')]
 final class question_test extends \advanced_testcase {
     /**
      * A new question and its dependencies go into the questionnaire's own survey, whatever survey id was posted.
@@ -134,5 +134,48 @@ final class question_test extends \advanced_testcase {
         ], $questionnaire);
         $id = $DB->get_field('questionnaire_question', 'id', ['name' => $name], MUST_EXIST);
         return question::question_builder(QUESTEXT, (int)$id);
+    }
+
+    /**
+     * Duplicating a question copies its fields and choices into another survey, leaving the original as it was.
+     */
+    public function test_duplicate(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
+        $course = $this->getDataGenerator()->create_course();
+        $questionnaire = $generator->create_questionnaire(['course' => $course->id]);
+        $target = $generator->create_questionnaire(['course' => $course->id]);
+        $original = $generator->create_question($questionnaire, [
+            'surveyid' => $questionnaire->surveyid(), 'typeid' => QUESRADIO, 'name' => 'Q1', 'content' => 'Pick one',
+            'required' => 'y', 'length' => 1, 'precise' => 0, 'contenttrust' => 1,
+        ], ['One', 'Two', 'Three']);
+        $original = question::question_builder(QUESRADIO, $original->id());
+
+        $copy = $original->duplicate($target->surveyid(), 4);
+
+        $this->assertInstanceOf(radio::class, $copy);
+        $this->assertNotEquals($original->id(), $copy->id());
+        $fields = ['typeid', 'name', 'content', 'contenttrust', 'required', 'length', 'precise', 'deleted', 'extradata'];
+        $row = fn(int $id) => array_intersect_key(
+            (array)$DB->get_record('questionnaire_question', ['id' => $id]),
+            array_flip(array_merge($fields, ['surveyid', 'position']))
+        );
+        $this->assertEquals(
+            ['surveyid' => $target->surveyid(), 'position' => 4] + array_intersect_key($row($original->id()), array_flip($fields)),
+            $row($copy->id())
+        );
+
+        $choices = fn(int $questionid) => array_values($DB->get_records_menu(
+            'questionnaire_quest_choice',
+            ['questionid' => $questionid],
+            'id',
+            'id, content'
+        ));
+        $this->assertEquals(['One', 'Two', 'Three'], $choices($copy->id()));
+        $this->assertEquals(['One', 'Two', 'Three'], array_values(array_column($copy->choices, 'content')));
+        $this->assertEquals(['One', 'Two', 'Three'], $choices($original->id()));
+        $this->assertEquals(1, $DB->count_records('questionnaire_question', ['surveyid' => $questionnaire->surveyid()]));
     }
 }
