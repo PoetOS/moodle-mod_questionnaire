@@ -291,7 +291,7 @@ class capabilities {
         }
 
         $lastsubmitted = (int)$attempt->get('submitted');
-        $timenow = time();
+        $timenow = \core\di::get(\core\clock::class)->time();
 
         switch ($this->questionnaire->qtype()) {
             case questionnaire::QTYPE_UNLIMITED:
@@ -305,8 +305,8 @@ class capabilities {
                     (date('Yz', $lastsubmitted) < date('Yz', $timenow));
 
             case questionnaire::QTYPE_WEEKLY:
-                return (date('Y', $lastsubmitted) < date('Y', $timenow)) ||
-                    (date('YW', $lastsubmitted) < date('YW', $timenow));
+                // The ISO week can belong to the previous or next calendar year, so compare it with its own year ('o').
+                return date('oW', $lastsubmitted) < date('oW', $timenow);
 
             case questionnaire::QTYPE_MONTHLY:
                 return (date('Y', $lastsubmitted) < date('Y', $timenow)) ||
