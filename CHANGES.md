@@ -1,5 +1,32 @@
 # Release Notes #
 
+## Release 5.3.3 (Build - 2026121501) ##
+  * Security and bug fix release for Moodle 5.3 forward.
+  * Supports back to Moodle 5.0.
+  * All sites should upgrade to this release in order to guarantee security.
+
+  ### Upgrade notes: ###
+  * If creating a questionnaire from a template failed, the course page may have stopped loading. The upgrade fixes this.
+    The questionnaire was not saved, so create it again.
+  * Any questions left without a type are deleted by the upgrade, as their content was never saved.
+  * Answers that the Moodle App saved without a response are deleted by the upgrade, as they cannot be traced to anyone.
+
+  ### Security fixes: ###
+  * Security fixes. Upgrading is strongly recommended.
+
+  ### Bug fixes: ###
+  * Answers from the Moodle App are saved under the response they belong to (#805).
+  * Creating a questionnaire from a template or a copy keeps each question's type, name, text and settings (#814).
+  * Questions can be reordered by dragging them with the mouse (#813).
+
+  ### Performance: ###
+  * Activity completion is checked without loading the whole questionnaire (#807).
+  * The course overview page is shown without loading each whole questionnaire (#808).
+
+  ### Maintenance: ###
+  * The test generator's create_instance returns the module record, as Moodle core's tests expect (#810).
+
+
 ## Release 5.3.2 (Build - 2026112301) ##
   * Security and bug fix release for Moodle 5.3 forward.
   * Supports back to Moodle 5.0.

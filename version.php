@@ -25,11 +25,11 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026113102.02;
+$plugin->version   = 2026113103;
 $plugin->requires  = 2025041400; // Moodle 5.0 and up.
 $plugin->supported = [500, 503]; // Moodle 5.0 to 5.3.
 
 $plugin->component = 'mod_questionnaire';
 
-$plugin->release   = '5.3.2 (Build - 2026112301)';
+$plugin->release   = '5.3.3 (Build - 2026121501)';
 $plugin->maturity = MATURITY_STABLE;
