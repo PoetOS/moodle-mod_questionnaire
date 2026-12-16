@@ -36,10 +36,9 @@ require_once($CFG->dirroot . '/mod/questionnaire/tests/questionnaire_testable.ph
 
 /**
  * Unit tests for {@see capabilities}.
- *
- * @group mod_questionnaire
- * @covers \mod_questionnaire\capabilities
  */
+#[\PHPUnit\Framework\Attributes\Group('mod_questionnaire')]
+#[\PHPUnit\Framework\Attributes\CoversClass(capabilities::class)]
 final class capabilities_test extends \advanced_testcase {
     /**
      * Build a questionnaire_record persistent populated from an in-memory object (no DB read).
@@ -246,6 +245,46 @@ final class capabilities_test extends \advanced_testcase {
         ]);
 
         $this->assertTrue($q->capabilities()->user_time_for_new_attempt(1));
+    }
+
+    /**
+     * Weekly attempts around the turn of the year, where the ISO week can belong to the other calendar year.
+     *
+     * @return array
+     */
+    public static function weekly_year_boundary_provider(): array {
+        return [
+            'Fri 1 Jan 2027 (week 53 of 2026), then the next Monday' => ['2027-01-01', '2027-01-04', true],
+            'Fri 1 Jan 2027 (week 53 of 2026), then the end of 2027' => ['2027-01-01', '2027-12-31', true],
+            'Sat 1 Jan 2022 (week 52 of 2021), then the next Monday' => ['2022-01-01', '2022-01-03', true],
+            'Fri 1 Jan 2027, then the Sunday of the same week' => ['2027-01-01', '2027-01-03', false],
+            'Mon 29 Dec 2025 (week 1 of 2026), then Thu 1 Jan 2026' => ['2025-12-29', '2026-01-01', false],
+            'Mon 29 Dec 2025 (week 1 of 2026), then the next Monday' => ['2025-12-29', '2026-01-05', true],
+        ];
+    }
+
+    /**
+     * Asserts user_time_for_new_attempt() for WEEKLY uses the ISO week and its own year at the turn of the year.
+     *
+     * @dataProvider weekly_year_boundary_provider
+     * @param string $submitted The date of the previous response.
+     * @param string $now The date of the new attempt.
+     * @param bool $expected Whether a new attempt is allowed.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('weekly_year_boundary_provider')]
+    public function test_user_time_weekly_year_boundary(string $submitted, string $now, bool $expected): void {
+        global $DB;
+        $this->resetAfterTest();
+
+        $qid = 88888;
+        $q = $this->make_questionnaire(['id' => $qid, 'qtype' => questionnaire::QTYPE_WEEKLY]);
+        $DB->insert_record('questionnaire_response', (object)[
+            'questionnaireid' => $qid, 'userid' => 1,
+            'submitted' => strtotime($submitted . ' 12:00'), 'complete' => 'y', 'grade' => 0,
+        ]);
+        $this->mock_clock_with_frozen(strtotime($now . ' 12:00'));
+
+        $this->assertSame($expected, $q->capabilities()->user_time_for_new_attempt(1));
     }
 
     // Tests for capability methods (require a real course module and context).
