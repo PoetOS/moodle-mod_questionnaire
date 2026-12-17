@@ -71,7 +71,7 @@ class date extends question {
             $dateentered = $response->answers[$this->id()][0]->value;
             $setdate = $this->check_date_format($dateentered);
             if (!$setdate) {
-                $msg = get_string('wrongdateformat', 'questionnaire', $dateentered);
+                $msg = get_string('wrongdateformat', 'questionnaire', s($dateentered));
                 $this->add_notification($msg);
             } else {
                 $response->answers[$this->id()][0]->value = $dateentered;
