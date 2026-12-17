@@ -830,6 +830,38 @@ class behat_mod_questionnaire extends behat_base {
     }
 
     /**
+     * Open the current user's own response page compared with a group, as a typed link would, and check it is refused.
+     *
+     * Behat fails any step that ends on an error page, so this step checks the refusal itself and then returns to
+     * the questionnaire's view page.
+     *
+     * @Then /^comparing my response to questionnaire "([^"]*)" with group "([^"]*)" is refused$/
+     * @param string $name questionnaire name.
+     * @param string $groupname
+     */
+    public function comparing_my_response_with_group_is_refused(string $name, string $groupname): void {
+        global $DB;
+        $questionnaire = $this->get_questionnaire_by_name($name);
+        $groupid = $DB->get_field('groups', 'id', ['name' => $groupname, 'courseid' => $questionnaire->course], MUST_EXIST);
+        $url = new moodle_url(
+            '/mod/questionnaire/myreport.php',
+            ['instance' => $questionnaire->id, 'action' => 'vresp', 'group' => $groupid]
+        );
+        $this->getSession()->visit($this->locate_path($url->out_as_local_url(false)));
+
+        $page = $this->getSession()->getPage();
+        if (
+            !$page->find('xpath', "//div[@data-rel='fatalerror']") ||
+            !str_contains($page->getText(), get_string('nopermissions', 'mod_questionnaire'))
+        ) {
+            throw new ExpectationException("Comparing with group '{$groupname}' was not refused", $this->getSession());
+        }
+
+        $cm = $this->get_cm_by_questionnaire_name($name);
+        $this->getSession()->visit($this->locate_path('/mod/questionnaire/view.php?id=' . $cm->id));
+    }
+
+    /**
      * Give all responses of a questionnaire to a user, as if that user had made them.
      *
      * @Given /^the responses of questionnaire "([^"]*)" were made by "([^"]*)"$/
