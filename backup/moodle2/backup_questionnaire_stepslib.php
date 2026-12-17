@@ -54,6 +54,7 @@ class backup_questionnaire_activity_structure_step extends backup_activity_struc
             'timemodified',
             'completionsubmit',
             'autonum',
+            'progressbar',
             'removeafter',
         ]);
 
@@ -286,6 +287,7 @@ class backup_questionnaire_activity_structure_step extends backup_activity_struc
 
         $survey->annotate_files('mod_questionnaire', 'info', 'id'); // By survey->id.
         $survey->annotate_files('mod_questionnaire', 'thankbody', 'id'); // By survey->id.
+        $survey->annotate_files('mod_questionnaire', 'feedbacknotes', 'id'); // By survey->id.
 
         $question->annotate_files('mod_questionnaire', 'question', 'id'); // By question->id.
 
