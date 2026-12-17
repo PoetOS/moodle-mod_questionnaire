@@ -55,6 +55,20 @@ class pdf_factory {
     }
 
     /**
+     * Make a rendered page safe to pass to TCPDF, so that it cannot be made to request other addresses.
+     *
+     * TCPDF loads stylesheets and images itself, bypassing the site's curl security settings. Staff text is not cleaned
+     * when it is displayed, and TCPDF matches tags loosely and removes some before it looks for others, so the whole
+     * page is cleaned first rather than looking for particular tags.
+     *
+     * @param string $html
+     * @return string
+     */
+    public static function clean_html(string $html): string {
+        return self::strip_remote_images(clean_text($html, FORMAT_HTML));
+    }
+
+    /**
      * Remove images that TCPDF would fetch from another server.
      *
      * TCPDF fetches image URLs itself, bypassing the site's curl security settings, and respondent answers can

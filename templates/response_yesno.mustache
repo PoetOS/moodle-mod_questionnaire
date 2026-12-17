@@ -46,14 +46,14 @@
             <span class="accesshide">{{#str}} answered, mod_questionnaire {{/str}}</span> {{{stryes}}}</span>
     {{/yesselected}}
     {{^yesselected}}
-        <span class="unselected"{{#pdf}} color="gray"{{/pdf}}>{{{stryes}}}</span>
+        <span class="unselected"{{#pdf}} style="color: gray"{{/pdf}}>{{{stryes}}}</span>
     {{/yesselected}}
     {{#noselected}}
         <span class="selected"><span aria-hidden="true">&#10003;</span>
             <span class="accesshide">{{#str}} answered, mod_questionnaire {{/str}}</span> {{{strno}}}</span>
     {{/noselected}}
     {{^noselected}}
-        <span class="unselected"{{#pdf}} color="gray"{{/pdf}}>{{{strno}}}</span>
+        <span class="unselected"{{#pdf}} style="color: gray"{{/pdf}}>{{{strno}}}</span>
     {{/noselected}}
 </div>
 <!-- End HTML generated from response_yesno template. -->

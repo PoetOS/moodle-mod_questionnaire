@@ -23,9 +23,9 @@ namespace mod_questionnaire\output;
  * @copyright  2026 Mike Churchward (mike.churchward@poetopensource.org)
  * @author     Mike Churchward
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @group      mod_questionnaire
- * @covers     \mod_questionnaire\output\pdf_factory
  */
+#[\PHPUnit\Framework\Attributes\Group('mod_questionnaire')]
+#[\PHPUnit\Framework\Attributes\CoversClass(pdf_factory::class)]
 final class pdf_factory_test extends \advanced_testcase {
     /** @var string Base64 SVG whose image element points at an internal address. */
     private const SVG = 'PHN2Zz48aW1hZ2UgeGxpbms6aHJlZj0iaHR0cDovLzEwLjAuMC4xLyIvPjwvc3ZnPg==';
@@ -46,6 +46,7 @@ final class pdf_factory_test extends \advanced_testcase {
      * @param string $img The image tag, with {wwwroot} standing for the site address.
      * @param string $expected The expected replacement, with {wwwroot} standing for the site address.
      */
+    #[\PHPUnit\Framework\Attributes\DataProvider('strip_remote_images_provider')]
     public function test_strip_remote_images(string $img, string $expected): void {
         global $CFG;
         $img = str_replace('{wwwroot}', $CFG->wwwroot, $img);
@@ -88,6 +89,89 @@ final class pdf_factory_test extends \advanced_testcase {
             'extra attributes dropped' => ['<img srcset="http://10.0.0.1/a.png" alt="bar" ' .
                 'SRC="{wwwroot}/mod/questionnaire/images/hbar.gif">',
                 '<img src="{wwwroot}/mod/questionnaire/images/hbar.gif" alt="bar" style="" />'],
+        ];
+    }
+
+    /**
+     * No markup that TCPDF would load a remote resource from survives, however the tag is written.
+     *
+     * @dataProvider clean_html_remote_provider
+     * @param string $markup Markup pointing at an internal address.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('clean_html_remote_provider')]
+    public function test_clean_html_removes_remote_resources(string $markup): void {
+        $html = pdf_factory::clean_html('<div><p>Before</p>' . $markup . '<p>After</p></div>');
+
+        $this->assertStringContainsString('Before', $html);
+        $this->assertStringContainsString('After', $html);
+        // The address may be left as plain text, but not inside a tag.
+        $this->assertDoesNotMatchRegularExpression('~<[^>]*10\.0\.0\.1~', $html);
+        $this->assertStringNotContainsString('url(', $html);
+    }
+
+    /**
+     * Markup that TCPDF would load a remote resource from.
+     *
+     * TCPDF matches tags loosely and removes some of them itself before it looks for others.
+     *
+     * @return array
+     */
+    public static function clean_html_remote_provider(): array {
+        return [
+            'stylesheet link' => ['<link rel="stylesheet" type="text/css" href="http://10.0.0.1/">'],
+            'tag starting with link' => ['<linkfoo type="text/css" href="http://10.0.0.1/">'],
+            'link split by a link' => ['<li<link>nk type="text/css" href="http://10.0.0.1/">'],
+            'link split by a cssarray' => ['<li<cssarray>[]</cssarray>nk type="text/css" href="http://10.0.0.1/">'],
+            'image split by a cssarray' => ['<im<cssarray>[]</cssarray>g src="http://10.0.0.1/">'],
+            'image split by a style' => ['<im<style></style>g src="http://10.0.0.1/">'],
+            'style block' => ['<style>p { background: url(http://10.0.0.1/); }</style>'],
+            'image' => ['<img src="http://10.0.0.1/" alt="x">'],
+        ];
+    }
+
+    /**
+     * The formatting and chart images the PDF pages rely on are kept.
+     */
+    public function test_clean_html_keeps_formatting(): void {
+        global $CFG;
+        $bar = $CFG->wwwroot . '/mod/questionnaire/images/hbar.gif';
+
+        $html = pdf_factory::clean_html('<table><tr><td style="background-color: #e4f1fa; width: 90%;"><strong>Text</strong>' .
+            '<img src="' . $bar . '" alt="" style="height:9px; width:70px;" /></td></tr></table>');
+
+        $this->assertStringContainsString('<td style="background-color:#e4f1fa;width:90%;"><strong>Text</strong>', $html);
+        $this->assertStringContainsString('<img src="' . $bar . '" alt="" style="height:9px;width:70px;" />', $html);
+    }
+
+    /**
+     * Choices that were not selected are still shown in grey after cleaning.
+     *
+     * @dataProvider unselected_choices_provider
+     * @param string $template The response template.
+     * @param array $data The template data, with one unselected choice.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('unselected_choices_provider')]
+    public function test_clean_html_keeps_unselected_choices_grey(string $template, array $data): void {
+        global $OUTPUT;
+        $html = pdf_factory::clean_html($OUTPUT->render_from_template('mod_questionnaire/' . $template, $data));
+        $this->assertMatchesRegularExpression('~<span[^>]* style="color:#808080;"[^>]*>Grey</span>~', $html);
+    }
+
+    /**
+     * Response templates that show unselected choices in PDFs.
+     *
+     * @return array
+     */
+    public static function unselected_choices_provider(): array {
+        $choices = ['pdf' => true, 'choices' => [['selected' => false, 'content' => 'Grey', 'pdf' => true]]];
+        return [
+            'radio' => ['response_radio', $choices],
+            'check' => ['response_check', $choices],
+            'yesno yes' => ['response_yesno', ['pdf' => true, 'yesselected' => false, 'noselected' => true, 'stryes' => 'Grey',
+                'strno' => 'Other']],
+            'yesno no' => ['response_yesno', ['pdf' => true, 'yesselected' => true, 'noselected' => false, 'stryes' => 'Other',
+                'strno' => 'Grey']],
+            'drop' => ['response_drop', ['pdf' => true, 'options' => [['selected' => false, 'label' => 'Grey']]]],
         ];
     }
 }
