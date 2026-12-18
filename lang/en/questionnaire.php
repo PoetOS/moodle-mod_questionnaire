@@ -585,6 +585,7 @@ $string['realm_help'] = '* **There are  three types of questionnaires:**
  * Template - can be copied and edited.
  * Public - can be shared among courses.';
 $string['realm_link'] = 'mod/questionnaire/qsettings#Questionnaire_Type';
+$string['recentanonymousresponses'] = 'Anonymous responses: {$a}';
 $string['recyclebinempty'] = 'The recycle bin is empty.';
 $string['recylebindisabled'] = '<span class="timedeletednext7days">Automatic deletion is disabled</span>';
 $string['redirecturl'] = 'The URL to which a user is redirected after completing this questionnaire.';

@@ -1004,6 +1004,16 @@ class questionnaire {
             }
         }
 
+        // A filtered list would tie anonymous responses to people, so it only shows the viewer's own.
+        $anonymous = $questionnaire->is_anonymous();
+        if ($anonymous && ($userid || $groupid)) {
+            if ($userid && $userid != $USER->id) {
+                return;
+            }
+            $userid = (int)$USER->id;
+            $groupid = 0;
+        }
+
         $params = [];
         if ($userid) {
             $userselect = "AND u.id = :userid";
@@ -1051,6 +1061,8 @@ class questionnaire {
 
         $aname = format_string($cm->name, true);
         $userattempts = [];
+        $anonymouscount = 0;
+        $anonymoustimestamp = 0;
         foreach ($attempts as $attempt) {
             if ($questionnaire->respondenttype() != 'anonymous') {
                 if (!isset($userattempts[$attempt->lastname])) {
@@ -1070,6 +1082,13 @@ class questionnaire {
                     if (!array_intersect($usersgroups, $modinfo->get_groups($cm->groupingid))) {
                         continue;
                     }
+                }
+
+                // Other users' anonymous responses are only counted.
+                if ($anonymous) {
+                    $anonymouscount++;
+                    $anonymoustimestamp = max($anonymoustimestamp, (int)$attempt->submitted);
+                    continue;
                 }
             }
 
@@ -1120,6 +1139,21 @@ class questionnaire {
             }
             $activities[$index++] = $tmpactivity;
         }
+
+        if ($anonymouscount) {
+            $tmpactivity = new stdClass();
+            $tmpactivity->type = 'questionnaire';
+            $tmpactivity->cmid = $cm->id;
+            $tmpactivity->cminstance = isset($cmoriginal) ? $cmoriginal->instance : $cm->instance;
+            $tmpactivity->cannotview = false;
+            $tmpactivity->anonymous = true;
+            $tmpactivity->anonymouscount = $anonymouscount;
+            $tmpactivity->name = $aname;
+            $tmpactivity->sectionnum = $cm->sectionnum;
+            $tmpactivity->timestamp = $anonymoustimestamp;
+            $tmpactivity->groupid = 0;
+            $activities[$index++] = $tmpactivity;
+        }
     }
 
     /**
@@ -1166,7 +1200,16 @@ class questionnaire {
                 ['style' => 'float: left; padding-right: 10px;']
             );
         }
-        if (!$activity->cannotview) {
+        if (!empty($activity->anonymouscount)) {
+            // Other users' anonymous responses: a count linking to the summary, never to a single response.
+            echo \html_writer::start_tag('div');
+            echo \html_writer::start_tag('div');
+            echo \html_writer::link(
+                new \moodle_url('/mod/questionnaire/report.php', ['instance' => $activity->cminstance, 'action' => 'vall']),
+                get_string('recentanonymousresponses', 'questionnaire', $activity->anonymouscount)
+            );
+            echo \html_writer::end_tag('div');
+        } else if (!$activity->cannotview) {
             echo \html_writer::start_tag('div');
             echo \html_writer::start_tag('div');
 

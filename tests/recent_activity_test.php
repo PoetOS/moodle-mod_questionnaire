@@ -47,6 +47,97 @@ final class recent_activity_test extends \advanced_testcase {
     }
 
     /**
+     * Named responses are listed one by one, with the respondent and a link to the response.
+     */
+    public function test_get_recent_mod_activity_named(): void {
+        [$questionnaire, $course, , $students] = $this->make_responses(NOGROUPS, 'fullname');
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'teacher'));
+
+        $activities = $this->get_activities($questionnaire);
+
+        $this->assertCount(3, $activities);
+        $this->assertSame((int)$students['a']->id, (int)$activities[0]->user->id);
+        $this->assertStringContainsString('rid=', $this->print_activity($activities[0], $course));
+    }
+
+    /**
+     * Without a filter, other users' anonymous responses are only counted, and the count links to the summary.
+     */
+    public function test_get_recent_mod_activity_anonymous_counts_responses(): void {
+        [$questionnaire, $course] = $this->make_responses(NOGROUPS, 'anonymous');
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'teacher'));
+
+        $activities = $this->get_activities($questionnaire);
+
+        $this->assertCount(1, $activities);
+        $this->assertSame(3, $activities[0]->anonymouscount);
+        $this->assertObjectNotHasProperty('user', $activities[0]);
+        $this->assertObjectNotHasProperty('content', $activities[0]);
+        $output = $this->print_activity($activities[0], $course);
+        $this->assertStringContainsString(get_string('recentanonymousresponses', 'questionnaire', 3), $output);
+        $this->assertStringContainsString('action=vall', $output);
+        $this->assertStringNotContainsString('rid=', $output);
+    }
+
+    /**
+     * In separate groups, the anonymous count only includes responses from members of the viewer's groups.
+     */
+    public function test_get_recent_mod_activity_anonymous_count_separate_groups(): void {
+        [$questionnaire, $course, $groups] = $this->make_responses(SEPARATEGROUPS, 'anonymous');
+        $teacher = $this->getDataGenerator()->create_and_enrol($course, 'teacher');
+        $this->getDataGenerator()->create_group_member(['groupid' => $groups['a']->id, 'userid' => $teacher->id]);
+        $this->setUser($teacher);
+
+        $activities = $this->get_activities($questionnaire);
+
+        $this->assertCount(1, $activities);
+        $this->assertSame(1, $activities[0]->anonymouscount);
+    }
+
+    /**
+     * Filtering by a participant or a group never lists other users' anonymous responses.
+     */
+    public function test_get_recent_mod_activity_anonymous_filters(): void {
+        [$questionnaire, $course, $groups, $students] = $this->make_responses(NOGROUPS, 'anonymous');
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'editingteacher'));
+
+        $this->assertSame([], $this->get_activities($questionnaire, (int)$students['a']->id));
+        $this->assertSame([], $this->get_activities($questionnaire, 0, (int)$groups['a']->id));
+    }
+
+    /**
+     * A respondent still sees their own anonymous response, filtered or not, but nobody else's.
+     */
+    public function test_get_recent_mod_activity_anonymous_own_response(): void {
+        [$questionnaire, $course, $groups, $students] = $this->make_responses(NOGROUPS, 'anonymous');
+        $this->setUser($students['a']);
+
+        foreach ([[0, 0], [(int)$students['a']->id, 0], [0, (int)$groups['a']->id]] as [$userid, $groupid]) {
+            $activities = $this->get_activities($questionnaire, $userid, $groupid);
+            $this->assertCount(1, $activities);
+            $this->assertTrue($activities[0]->anonymous);
+            $this->assertObjectNotHasProperty('anonymouscount', $activities[0]);
+            $output = $this->print_activity($activities[0], $course);
+            $this->assertStringContainsString('(' . get_string('anonymous', 'questionnaire') . ')', $output);
+            $this->assertStringContainsString('myreport.php', $output);
+            $this->assertStringNotContainsString('Student a', $output);
+        }
+    }
+
+    /**
+     * Print one activity and return the output.
+     *
+     * @param \stdClass $activity
+     * @param \stdClass $course
+     * @return string
+     */
+    private function print_activity(\stdClass $activity, \stdClass $course): string {
+        ob_start();
+        questionnaire::print_recent_mod_activity($activity, $course->id, '', []);
+        return ob_get_clean();
+    }
+
+    /**
      * Make a questionnaire whose responses come from a student in group A, one in group B and one in no group, in that order.
      *
      * @param int $groupmode
