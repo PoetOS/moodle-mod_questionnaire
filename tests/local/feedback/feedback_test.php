@@ -244,6 +244,63 @@ final class feedback_test extends \advanced_testcase {
     }
 
     /**
+     * Without a comparison, the scoreboard shows the respondent's own score and no group column.
+     */
+    public function test_build_scoreboard_without_comparison_global(): void {
+        $this->check_scoreboard_without_comparison(1);
+    }
+
+    /**
+     * Without a comparison, each section shows the respondent's own score and no group column.
+     */
+    public function test_build_scoreboard_without_comparison_sections(): void {
+        $this->check_scoreboard_without_comparison(2);
+    }
+
+    /**
+     * Build a scoreboard for one response with and without a comparison and check its score table.
+     *
+     * @param int $sectioncount 1 for global feedback, 2 for feedback sections.
+     */
+    private function check_scoreboard_without_comparison(int $sectioncount): void {
+        global $PAGE;
+        $questionnaire = $this->setup_questionnaire();
+        $plugin = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire');
+        $questionnaire->feedback()->update_settings(['feedbacksections' => $sectioncount, 'feedbackscores' => 1]);
+        $question = $plugin->create_question(
+            $questionnaire,
+            ['surveyid' => $questionnaire->surveyid(), 'name' => 'Q1', 'typeid' => QUESYESNO, 'required' => 'y']
+        );
+        for ($i = 1; $i <= $sectioncount; $i++) {
+            $section = section::new_section($questionnaire->surveyid(), 'Section ' . $i);
+            (new \mod_questionnaire\local\db\feedback_section_record($section->id))
+                ->set('scorecalculation', serialize([$question->id() => 1]))->update();
+        }
+        $questionnaire = questionnaire::from_instanceid($questionnaire->id());
+        $student = $this->getDataGenerator()->create_user(['firstname' => 'Own', 'lastname' => 'Score']);
+        $other = $this->getDataGenerator()->create_user();
+        $rid = (int)$plugin->create_question_response($questionnaire, $question, 'y', $student->id)->id;
+        $plugin->create_question_response($questionnaire, $question, 'n', $other->id);
+        $questionnaire = questionnaire::from_instanceid($questionnaire->id());
+        $PAGE->set_context($questionnaire->context());
+        $renderer = $PAGE->get_renderer('mod_questionnaire');
+
+        $own = $questionnaire->get_responses($student->id);
+        $table = $questionnaire->feedback()->build_scoreboard($rid, $own, false, false, false, 0, '', $renderer)->table;
+        $this->assertStringContainsString('Own Score', $table);
+        $this->assertStringNotContainsString(get_string('allparticipants'), $table);
+        $this->assertSame($sectioncount, substr_count($table, '>100%<'));
+        $this->assertStringNotContainsString('>%<', $table);
+
+        $all = $questionnaire->get_responses();
+        $table = $questionnaire->feedback()->build_scoreboard($rid, $all, true, true, false, 0, '', $renderer)->table;
+        $this->assertStringContainsString('Own Score', $table);
+        $this->assertStringContainsString(get_string('allparticipants'), $table);
+        $this->assertSame($sectioncount, substr_count($table, '>100%<'));
+        $this->assertSame($sectioncount, substr_count($table, '>50%<'));
+    }
+
+    /**
      * format_section_heading() replaces every placeholder with its own value.
      *
      * @dataProvider format_section_heading_provider

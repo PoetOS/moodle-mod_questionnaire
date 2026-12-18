@@ -258,6 +258,18 @@ class capabilities {
     }
 
     /**
+     * True if the current user's results may be compared with those of all participants.
+     *
+     * In separate groups, this needs access to all groups.
+     *
+     * @return bool
+     */
+    public function can_compare_with_all_participants(): bool {
+        $groupmode = groups_get_activity_groupmode($this->questionnaire->coursemodule(), $this->questionnaire->course());
+        return $groupmode != SEPARATEGROUPS || $this->can_view_all_groups();
+    }
+
+    /**
      * True if the specified user is allowed to take this questionnaire right now.
      *
      * @param int $userid

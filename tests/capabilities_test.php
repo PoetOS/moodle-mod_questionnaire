@@ -875,6 +875,22 @@ final class capabilities_test extends \advanced_testcase {
     }
 
     /**
+     * In separate groups, only users with access to all groups may be compared with all participants.
+     */
+    public function test_can_compare_with_all_participants(): void {
+        $this->resetAfterTest();
+        foreach ([[NOGROUPS, true], [VISIBLEGROUPS, true], [SEPARATEGROUPS, false]] as [$groupmode, $expected]) {
+            [$questionnaire, $course, , , $students] = $this->make_group_responses($groupmode);
+            foreach (['a', 'none'] as $key) {
+                $this->setUser($students[$key]);
+                $this->assertSame($expected, $questionnaire->capabilities()->can_compare_with_all_participants());
+            }
+            $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'editingteacher'));
+            $this->assertTrue($questionnaire->capabilities()->can_compare_with_all_participants());
+        }
+    }
+
+    /**
      * Printing a blank questionnaire needs printblank; printing a response needs permission to view it.
      *
      * @covers \mod_questionnaire\capabilities::can_print

@@ -70,6 +70,39 @@ final class restore_survey_test extends \advanced_testcase {
     }
 
     /**
+     * A copy keeps the progress bar setting and the files used in the feedback notes.
+     */
+    public function test_restore_keeps_progress_bar_and_feedback_notes_files(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $questionnaire = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')
+            ->create_questionnaire(['course' => $course->id, 'progressbar' => 1]);
+        $fs = get_file_storage();
+        $fs->create_file_from_string([
+            'contextid' => $questionnaire->context()->id,
+            'component' => 'mod_questionnaire',
+            'filearea' => 'feedbacknotes',
+            'itemid' => $questionnaire->surveyid(),
+            'filepath' => '/',
+            'filename' => 'notes.png',
+        ], 'Notes image');
+
+        $cm = get_coursemodule_from_instance('questionnaire', $questionnaire->id());
+        $newsid = $this->backup_and_restore($course, $cm);
+
+        $this->assertNotEquals($questionnaire->surveyid(), $newsid);
+        $new = $DB->get_record('questionnaire', ['sid' => $newsid], '*', MUST_EXIST);
+        $this->assertEquals(1, $new->progressbar);
+        $context = \context_module::instance(get_coursemodule_from_instance('questionnaire', $new->id)->id);
+        $file = $fs->get_file($context->id, 'mod_questionnaire', 'feedbacknotes', $newsid, '/', 'notes.png');
+        $this->assertNotFalse($file);
+        $this->assertSame('Notes image', $file->get_content());
+    }
+
+    /**
      * Make a public survey in one course and a questionnaire in another course that uses it.
      *
      * @return array [the public survey id, the course using it, the course module of the questionnaire using it]

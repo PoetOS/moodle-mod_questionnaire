@@ -42,7 +42,10 @@ $cm = $questionnaire->coursemodule();
 require_course_login($course, true, $cm);
 
 // Should never happen, unless called directly by a snoop...
-if (!$questionnaire->capabilities()->can_read_own_responses() || $userid != $USER->id) {
+if (
+    !$questionnaire->capabilities()->can_read_own_responses() || $userid != $USER->id ||
+    !$questionnaire->capabilities()->can_view_group($currentgroupid)
+) {
     throw new \moodle_exception('nopermissions', 'mod_questionnaire');
 }
 
@@ -200,7 +203,6 @@ switch ($action) {
             $titletext = get_string('yourresponse', 'questionnaire');
         }
 
-        $compare = false;
         // Print the page header.
         echo $renderer->header();
 
@@ -222,11 +224,12 @@ switch ($action) {
         if (!$iscurrentgroupmember) {
             $resps += $respsuser;
         }
-        // No groups.
-        if ($groupmode == 0 || $currentgroupid == 0) {
-            $resps = $respsallparticipants;
-        }
+        // No groups, or no group chosen. In separate groups, a user in no group has nobody to be compared with.
         $compare = true;
+        if ($groupmode == 0 || $currentgroupid == 0) {
+            $compare = $questionnaire->capabilities()->can_compare_with_all_participants();
+            $resps = $compare ? $respsallparticipants : $respsuser;
+        }
         $questionnaire->reporter($renderer, $page)
             ->view_response($rid, '', $resps, $compare, $iscurrentgroupmember, false, $currentgroupid);
         // Finish the page.

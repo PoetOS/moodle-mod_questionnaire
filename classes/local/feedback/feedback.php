@@ -261,6 +261,8 @@ class feedback {
             $table->wrap = [];
             if ($compare) {
                 $table->head = [get_string('feedbacksection', 'questionnaire'), $ruser, $groupname];
+            } else if (!$allresponses) {
+                $table->head = [get_string('feedbacksection', 'questionnaire'), $ruser];
             } else {
                 $table->head = [get_string('feedbacksection', 'questionnaire'), $groupname];
             }
@@ -388,13 +390,15 @@ class feedback {
             if (count($lb) > 1) {
                 $sectionlabel = $lb[0] . ' | ' . $lb[1];
                 $oppositescore = ' | ' . $score[1] . '%';
-                $oppositeallscore = ' | ' . $allscore[1] . '%';
+                $oppositeallscore = ($allscore !== null) ? ' | ' . $allscore[1] . '%' : '';
             }
             $tablehtml = null;
             if ($this->show_scores()) {
                 $table = $table ?? new html_table();
                 if ($compare) {
                     $table->data[] = [$sectionlabel, $score[0] . '%' . $oppositescore, $allscore[0] . '%' . $oppositeallscore];
+                } else if (!$allresponses) {
+                    $table->data[] = [$sectionlabel, $score[0] . '%' . $oppositescore];
                 } else {
                     $table->data[] = [$sectionlabel, $allscore[0] . '%' . $oppositeallscore];
                 }
@@ -527,7 +531,9 @@ class feedback {
                     if (count($lb) > 1) {
                         $sectionlabel = $lb[0] . ' | ' . $lb[1];
                         $oppositescore = ' | ' . $oppositescorepercent[$key] . '%';
-                        $oppositeallscore = ' | ' . $alloppositescorepercent[$key] . '%';
+                        $oppositeallscore = isset($alloppositescorepercent[$key])
+                            ? ' | ' . $alloppositescorepercent[$key] . '%'
+                            : '';
                     } else {
                         $sectionlabel = $chartlabels[$key];
                     }
@@ -538,6 +544,9 @@ class feedback {
                             $scorepercent[$key] . '%' . $oppositescore,
                             $allscorepercent[$key] . '%' . $oppositeallscore,
                         ];
+                    } else if (!$compare && !$allresponses) {
+                        $table = $table ?? new html_table();
+                        $table->data[] = [$sectionlabel, $scorepercent[$key] . '%' . $oppositescore];
                     } else if (isset($allscorepercent[$key]) && !is_nan($allscorepercent[$key])) {
                         $table = $table ?? new html_table();
                         $table->data[] = [$sectionlabel, $allscorepercent[$key] . '%' . $oppositeallscore];
