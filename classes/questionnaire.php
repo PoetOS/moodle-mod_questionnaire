@@ -1049,7 +1049,6 @@ class questionnaire {
         $viewfullnames = has_capability('moodle/site:viewfullnames', $context);
         $groupmode = groups_get_activity_groupmode($cm, $course);
 
-        $usersgroups = null;
         $aname = format_string($cm->name, true);
         $userattempts = [];
         foreach ($attempts as $attempt) {
@@ -1067,19 +1066,8 @@ class questionnaire {
                 }
 
                 if (($groupmode == SEPARATEGROUPS) && !$accessallgroups) {
-                    if ($usersgroups === null) {
-                        $usersgroups = groups_get_all_groups(
-                            $course->id,
-                            $attempt->userid,
-                            $cm->groupingid
-                        );
-                        if (is_array($usersgroups)) {
-                            $usersgroups = array_keys($usersgroups);
-                        } else {
-                             $usersgroups = [];
-                        }
-                    }
-                    if (!array_intersect($usersgroups, $modinfo->groups[$cm->id])) {
+                    $usersgroups = array_keys(groups_get_all_groups($course->id, $attempt->userid, $cm->groupingid));
+                    if (!array_intersect($usersgroups, $modinfo->get_groups($cm->groupingid))) {
                         continue;
                     }
                 }
