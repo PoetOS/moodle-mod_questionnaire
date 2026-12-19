@@ -1007,7 +1007,7 @@ class questionnaire {
         // A filtered list would tie anonymous responses to people, so it only shows the viewer's own.
         $anonymous = $questionnaire->is_anonymous();
         if ($anonymous && ($userid || $groupid)) {
-            if ($userid && $userid != $USER->id) {
+            if ($userid && ($userid != $USER->id)) {
                 return;
             }
             $userid = (int)$USER->id;
@@ -1064,7 +1064,7 @@ class questionnaire {
         $anonymouscount = 0;
         $anonymoustimestamp = 0;
         foreach ($attempts as $attempt) {
-            if ($questionnaire->respondenttype() != 'anonymous') {
+            if (!$anonymous) {
                 if (!isset($userattempts[$attempt->lastname])) {
                     $userattempts[$attempt->lastname] = 1;
                 } else {
@@ -1130,7 +1130,7 @@ class questionnaire {
                     }
                 }
             }
-            if ($questionnaire->respondenttype() != 'anonymous') {
+            if (!$anonymous) {
                 $tmpactivity->user->fullname = fullname($attempt, $viewfullnames);
             } else {
                 $tmpactivity->user = '';
