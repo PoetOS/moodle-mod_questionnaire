@@ -1004,6 +1004,16 @@ class questionnaire {
             }
         }
 
+        // A filtered list would tie anonymous responses to people, so it only shows the viewer's own.
+        $anonymous = $questionnaire->is_anonymous();
+        if ($anonymous && ($userid || $groupid)) {
+            if ($userid && ($userid != $USER->id)) {
+                return;
+            }
+            $userid = (int)$USER->id;
+            $groupid = 0;
+        }
+
         $params = [];
         if ($userid) {
             $userselect = "AND u.id = :userid";
@@ -1049,11 +1059,12 @@ class questionnaire {
         $viewfullnames = has_capability('moodle/site:viewfullnames', $context);
         $groupmode = groups_get_activity_groupmode($cm, $course);
 
-        $usersgroups = null;
         $aname = format_string($cm->name, true);
         $userattempts = [];
+        $anonymouscount = 0;
+        $anonymoustimestamp = 0;
         foreach ($attempts as $attempt) {
-            if ($questionnaire->respondenttype() != 'anonymous') {
+            if (!$anonymous) {
                 if (!isset($userattempts[$attempt->lastname])) {
                     $userattempts[$attempt->lastname] = 1;
                 } else {
@@ -1067,21 +1078,17 @@ class questionnaire {
                 }
 
                 if (($groupmode == SEPARATEGROUPS) && !$accessallgroups) {
-                    if ($usersgroups === null) {
-                        $usersgroups = groups_get_all_groups(
-                            $course->id,
-                            $attempt->userid,
-                            $cm->groupingid
-                        );
-                        if (is_array($usersgroups)) {
-                            $usersgroups = array_keys($usersgroups);
-                        } else {
-                             $usersgroups = [];
-                        }
-                    }
-                    if (!array_intersect($usersgroups, $modinfo->groups[$cm->id])) {
+                    $usersgroups = array_keys(groups_get_all_groups($course->id, $attempt->userid, $cm->groupingid));
+                    if (!array_intersect($usersgroups, $modinfo->get_groups($cm->groupingid))) {
                         continue;
                     }
+                }
+
+                // Other users' anonymous responses are only counted.
+                if ($anonymous) {
+                    $anonymouscount++;
+                    $anonymoustimestamp = max($anonymoustimestamp, (int)$attempt->submitted);
+                    continue;
                 }
             }
 
@@ -1123,13 +1130,28 @@ class questionnaire {
                     }
                 }
             }
-            if ($questionnaire->respondenttype() != 'anonymous') {
+            if (!$anonymous) {
                 $tmpactivity->user->fullname = fullname($attempt, $viewfullnames);
             } else {
                 $tmpactivity->user = '';
                 unset($tmpactivity->user);
                 $tmpactivity->anonymous = true;
             }
+            $activities[$index++] = $tmpactivity;
+        }
+
+        if ($anonymouscount) {
+            $tmpactivity = new stdClass();
+            $tmpactivity->type = 'questionnaire';
+            $tmpactivity->cmid = $cm->id;
+            $tmpactivity->cminstance = isset($cmoriginal) ? $cmoriginal->instance : $cm->instance;
+            $tmpactivity->cannotview = false;
+            $tmpactivity->anonymous = true;
+            $tmpactivity->anonymouscount = $anonymouscount;
+            $tmpactivity->name = $aname;
+            $tmpactivity->sectionnum = $cm->sectionnum;
+            $tmpactivity->timestamp = $anonymoustimestamp;
+            $tmpactivity->groupid = 0;
             $activities[$index++] = $tmpactivity;
         }
     }
@@ -1178,7 +1200,16 @@ class questionnaire {
                 ['style' => 'float: left; padding-right: 10px;']
             );
         }
-        if (!$activity->cannotview) {
+        if (!empty($activity->anonymouscount)) {
+            // Other users' anonymous responses: a count linking to the summary, never to a single response.
+            echo \html_writer::start_tag('div');
+            echo \html_writer::start_tag('div');
+            echo \html_writer::link(
+                new \moodle_url('/mod/questionnaire/report.php', ['instance' => $activity->cminstance, 'action' => 'vall']),
+                get_string('recentanonymousresponses', 'questionnaire', $activity->anonymouscount)
+            );
+            echo \html_writer::end_tag('div');
+        } else if (!$activity->cannotview) {
             echo \html_writer::start_tag('div');
             echo \html_writer::start_tag('div');
 
