@@ -184,9 +184,8 @@ class questionnaire_responses {
         }
 
         if ($status !== '' && $status !== '0') {
-            $status = ($status === 'n') ? 'n' : 'y';
-            $sql .= ' AND r.complete = :status';
-            $params['status'] = $status;
+            $sql .= ' AND r.complete = :filterstatus';
+            $params['filterstatus'] = ($status === 'n') ? 'n' : 'y';
         }
         $sql .= ' ORDER BY r.id';
         return $DB->get_records_sql($sql, $params) ?? [];
