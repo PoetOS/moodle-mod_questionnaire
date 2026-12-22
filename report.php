@@ -116,6 +116,14 @@ if ($outputtarget == 'print') {
     $page->add_to_page('printparam', true);
 }
 
+$responsestatus = [
+        'y' => get_string('fullsubmissions', 'questionnaire'),
+        '0' => get_string('allresponses', 'questionnaire'),
+        'n' => get_string('responsesnotsubmitted', 'questionnaire'),
+];
+// Set default userview to all responses.
+$userview = array_key_exists($userview, $responsestatus) ? $userview : '0';
+
 // Get all responses for further use in viewbyresp and deleteall etc.
 // All participants.
 $respsallparticipants = $questionnaire->get_responses(false, 0, $userview);
@@ -160,13 +168,6 @@ if ($groupmode > 0) {
         $groupname = '<strong>' . get_string('allparticipants') . '</strong>';
     }
 }
-$responsestatus = [
-        'y' => get_string('fullsubmissions', 'questionnaire'),
-        '0' => get_string('allresponses', 'questionnaire'),
-        'n' => get_string('responsesnotsubmitted', 'questionnaire'),
-];
-// Set default userview to all responses.
-$userview = array_key_exists($userview, $responsestatus) ? $userview : '0';
 
 switch ($action) {
     case 'dresp':  // Delete individual response? Ask for confirmation.

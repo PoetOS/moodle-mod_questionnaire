@@ -237,6 +237,7 @@ class restore_questionnaire_activity_structure_step extends restore_activity_str
         foreach (['infotrust', 'thankbodytrust', 'feedbacknotestrust'] as $trustfield) {
             $data->$trustfield = $this->restored_trust($data, $trustfield);
         }
+        $data->realm = $this->restored_realm($data);
 
         // Insert the questionnaire_survey record.
         $newitemid = $DB->insert_record('questionnaire_survey', $data);
@@ -351,6 +352,21 @@ class restore_questionnaire_activity_structure_step extends restore_activity_str
             return 0;
         }
         return isset($data->$trustfield) ? (int)$data->$trustfield : 1;
+    }
+
+    /**
+     * The type a restored survey gets: public and template need the restoring user's matching create capability, as they
+     * do in the survey settings. Anything else is private.
+     *
+     * @param \stdClass $data the survey data from the backup.
+     * @return string
+     */
+    protected function restored_realm(\stdClass $data): string {
+        $realm = $data->realm ?? 'private';
+        $context = \context::instance_by_id($this->task->get_contextid());
+        $allowed = (($realm === 'public') && has_capability('mod/questionnaire:createpublic', $context)) ||
+            (($realm === 'template') && has_capability('mod/questionnaire:createtemplates', $context));
+        return $allowed ? $realm : 'private';
     }
 
     /**

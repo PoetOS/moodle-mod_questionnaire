@@ -103,6 +103,89 @@ final class restore_survey_test extends \advanced_testcase {
     }
 
     /**
+     * Survey types for the restore tests.
+     *
+     * @return array
+     */
+    public static function realm_provider(): array {
+        return [
+            'public' => ['public'],
+            'template' => ['template'],
+        ];
+    }
+
+    /**
+     * A restore by someone who may not create public or template surveys makes the restored survey private.
+     *
+     * @dataProvider realm_provider
+     * @param string $realm
+     */
+    public function test_restore_by_teacher_makes_survey_private(string $realm): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        [$course, $cm] = $this->make_questionnaire_with_realm($realm);
+        $teacher = $this->getDataGenerator()->create_and_enrol($course, 'editingteacher');
+        $newsid = $this->backup_and_restore($course, $cm, function () use ($teacher) {
+            $this->setUser($teacher);
+        });
+
+        $this->assertEquals('private', $DB->get_field('questionnaire_survey', 'realm', ['id' => $newsid]));
+    }
+
+    /**
+     * A restore by someone who may create public and template surveys keeps the survey type.
+     *
+     * @dataProvider realm_provider
+     * @param string $realm
+     */
+    public function test_restore_by_manager_keeps_realm(string $realm): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        [$course, $cm] = $this->make_questionnaire_with_realm($realm);
+        $manager = $this->getDataGenerator()->create_and_enrol($course, 'manager');
+        $newsid = $this->backup_and_restore($course, $cm, function () use ($manager) {
+            $this->setUser($manager);
+        });
+
+        $this->assertEquals($realm, $DB->get_field('questionnaire_survey', 'realm', ['id' => $newsid]));
+    }
+
+    /**
+     * A survey type that is not known is restored as private.
+     */
+    public function test_restore_makes_unknown_realm_private(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        [$course, $cm] = $this->make_questionnaire_with_realm('other');
+        $newsid = $this->backup_and_restore($course, $cm);
+
+        $this->assertEquals('private', $DB->get_field('questionnaire_survey', 'realm', ['id' => $newsid]));
+    }
+
+    /**
+     * Make a questionnaire whose own survey has the given type.
+     *
+     * @param string $realm
+     * @return array [the course, the course module of the questionnaire]
+     */
+    private function make_questionnaire_with_realm(string $realm): array {
+        global $DB;
+
+        $course = $this->getDataGenerator()->create_course();
+        $questionnaire = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')
+            ->create_questionnaire(['course' => $course->id]);
+        $DB->set_field('questionnaire_survey', 'realm', $realm, ['id' => $questionnaire->surveyid()]);
+
+        return [$course, get_coursemodule_from_instance('questionnaire', $questionnaire->id())];
+    }
+
+    /**
      * Make a public survey in one course and a questionnaire in another course that uses it.
      *
      * @return array [the public survey id, the course using it, the course module of the questionnaire using it]
