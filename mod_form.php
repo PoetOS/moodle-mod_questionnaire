@@ -79,6 +79,8 @@ class mod_questionnaire_mod_form extends moodleform_mod {
             \mod_questionnaire\form_options::response_viewer()
         );
         $mform->addHelpButton('respview', 'responseview', 'questionnaire');
+        // Default to the most restrictive option, matching the database and persistent defaults.
+        $mform->setDefault('respview', \mod_questionnaire\questionnaire::RESPVIEW_NEVER);
 
         $notificationoptions = [
             0 => get_string('no'),
