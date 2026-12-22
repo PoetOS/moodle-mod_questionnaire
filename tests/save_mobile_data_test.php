@@ -337,4 +337,79 @@ final class save_mobile_data_test extends \advanced_testcase {
         ));
         $this->assertFalse($DB->record_exists('questionnaire_response_text', ['responseid' => 0]));
     }
+
+    /**
+     * Saving a page again replaces its answers instead of adding a second set.
+     *
+     * @covers \mod_questionnaire\questionnaire::save_mobile_data
+     */
+    public function test_plain_save_replaces_page_answers(): void {
+        global $DB;
+        [$questionnaire, $userid] = $this->make_fixture();
+        $this->setUser($userid);
+        $questions = $questionnaire->questions();
+        $q1 = reset($questions);
+
+        $questionnaire->save_mobile_data($userid, 1, 0, 0, 0, '', ['response_' . QUESTEXT . '_' . $q1->id() => 'First']);
+        $rid = (int)$DB->get_field(
+            'questionnaire_response',
+            'id',
+            ['questionnaireid' => $questionnaire->id(), 'userid' => $userid],
+            MUST_EXIST
+        );
+        $questionnaire->save_mobile_data($userid, 1, 0, $rid, 0, '', ['response_' . QUESTEXT . '_' . $q1->id() => 'Second']);
+
+        $answers = $DB->get_records('questionnaire_response_text', ['responseid' => $rid, 'questionid' => $q1->id()]);
+        $this->assertCount(1, $answers);
+        $this->assertSame('Second', reset($answers)->response);
+    }
+
+    // Tests for saves without a response id.
+
+    /**
+     * Saves with no response id carry on from the user's response in progress instead of starting another one.
+     *
+     * @covers \mod_questionnaire\questionnaire::save_mobile_data
+     */
+    public function test_save_without_response_id_continues_saved_response(): void {
+        global $DB;
+        [$questionnaire, $userid] = $this->make_fixture(true);
+        $this->setUser($userid);
+        $questions = $questionnaire->questions_by_section_all()[1];
+        $q1 = reset($questions);
+
+        $questionnaire->save_mobile_data($userid, 1, 0, 0, 0, 'nextpage', ['response_' . QUESTEXT . '_' . $q1->id() => 'First']);
+        $questionnaire->save_mobile_data($userid, 1, 0, 0, 0, 'nextpage', ['response_' . QUESTEXT . '_' . $q1->id() => 'Second']);
+        $questionnaire->save_mobile_data($userid, 1, 0, 0, 0, '', ['response_' . QUESTEXT . '_' . $q1->id() => 'Third']);
+
+        $responses = $DB->get_records('questionnaire_response', ['questionnaireid' => $questionnaire->id(), 'userid' => $userid]);
+        $this->assertCount(1, $responses);
+        $this->assertSame('Third', $DB->get_field(
+            'questionnaire_response_text',
+            'response',
+            ['responseid' => reset($responses)->id, 'questionid' => $q1->id()]
+        ));
+    }
+
+    /**
+     * A save for a page that does not exist is refused, and no response is created.
+     *
+     * @covers \mod_questionnaire\questionnaire::save_mobile_data
+     */
+    public function test_save_refuses_unknown_section(): void {
+        global $DB;
+        [$questionnaire, $userid] = $this->make_fixture(true);
+        $this->setUser($userid);
+
+        foreach ([3, -1] as $sec) {
+            try {
+                $questionnaire->save_mobile_data($userid, $sec, 0, 0, 0, 'nextpage', []);
+                $this->fail('A save for page ' . $sec . ' should be refused.');
+            } catch (\invalid_parameter_exception $e) {
+                $this->assertFalse(
+                    $DB->record_exists('questionnaire_response', ['questionnaireid' => $questionnaire->id(), 'userid' => $userid])
+                );
+            }
+        }
+    }
 }
