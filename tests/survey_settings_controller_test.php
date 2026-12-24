@@ -182,6 +182,44 @@ final class survey_settings_controller_test extends \advanced_testcase {
     }
 
     /**
+     * Data provider for the locked realm test: the realm posted by a user who may create shared surveys.
+     *
+     * @return array
+     */
+    public static function locked_realm_provider(): array {
+        return [
+            'private' => ['private'],
+            'template' => ['template'],
+        ];
+    }
+
+    /**
+     * save() keeps a public survey public while another questionnaire uses it, and lets it change once none does.
+     *
+     * @dataProvider locked_realm_provider
+     * @param string $posted
+     */
+    public function test_save_keeps_used_public_survey_public(string $posted): void {
+        global $DB;
+        $questionnaire = $this->setup_questionnaire();
+        $sid = $questionnaire->surveyid();
+        $DB->set_field('questionnaire_survey', 'realm', 'public', ['id' => $sid]);
+        $copy = $this->getDataGenerator()->get_plugin_generator('mod_questionnaire')
+            ->create_questionnaire(['course' => $this->getDataGenerator()->create_course()->id]);
+        $DB->set_field('questionnaire', 'sid', $sid, ['id' => $copy->id()]);
+        $questionnaire = questionnaire::from_instanceid($questionnaire->id());
+        $this->log_in_teacher($questionnaire, true);
+
+        (new survey_settings_controller($questionnaire))->save($this->formdata($questionnaire, ['realm' => $posted]));
+        $this->assertSame('public', $DB->get_field('questionnaire_survey', 'realm', ['id' => $sid]));
+
+        $DB->delete_records('questionnaire', ['id' => $copy->id()]);
+        $questionnaire = questionnaire::from_instanceid($questionnaire->id());
+        (new survey_settings_controller($questionnaire))->save($this->formdata($questionnaire, ['realm' => $posted]));
+        $this->assertSame($posted, $DB->get_field('questionnaire_survey', 'realm', ['id' => $sid]));
+    }
+
+    /**
      * save() never changes the survey's name or owning course, whatever is posted.
      */
     public function test_save_ignores_posted_name_and_courseid(): void {

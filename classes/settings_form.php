@@ -51,6 +51,11 @@ class settings_form extends \moodleform {
             $mform->addElement('select', 'realm', get_string('realm', 'questionnaire'), $realms);
             $mform->setDefault('realm', $questionnaire->survey()->realm());
             $mform->addHelpButton('realm', 'realm', 'questionnaire');
+            // A public questionnaire that others use stays public; the controller enforces this too.
+            if ($questionnaire->public_realm_locked()) {
+                $mform->hardFreeze('realm');
+                $mform->addElement('static', 'realmlocked', '', get_string('realmlocked', 'questionnaire'));
+            }
         } else {
             $mform->addElement('hidden', 'realm', 'private');
         }
