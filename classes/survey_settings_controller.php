@@ -77,13 +77,17 @@ class survey_settings_controller {
     /**
      * Return the posted realm if the current user may set it, otherwise the survey's current realm.
      *
-     * The current realm and 'private' are always allowed; 'public' and 'template' need their create capabilities.
+     * A public survey that other questionnaires use stays public. Otherwise the current realm and 'private' are always
+     * allowed; 'public' and 'template' need their create capabilities.
      *
      * @param string $realm The posted realm.
      * @return string
      */
     private function allowed_realm(string $realm): string {
         $current = $this->questionnaire->survey()->realm();
+        if ($this->questionnaire->public_realm_locked()) {
+            return $current;
+        }
         $capabilities = $this->questionnaire->capabilities();
         $allowed = ($realm === $current) || ($realm === 'private') ||
             ($realm === 'public' && $capabilities->can_create_public()) ||

@@ -576,6 +576,18 @@ class questionnaire {
     }
 
     /**
+     * True if the survey must stay public: this is the original of a public survey that other questionnaires use.
+     *
+     * Making it private would hide their responses from this course, and making it a template would stop their users
+     * answering.
+     *
+     * @return bool
+     */
+    public function public_realm_locked(): bool {
+        return $this->count_public_survey_uses() > 0;
+    }
+
+    /**
      * True if the current course owns this survey (as opposed to using a shared public survey).
      *
      * @return bool
