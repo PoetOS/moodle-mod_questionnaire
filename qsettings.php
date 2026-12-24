@@ -108,6 +108,11 @@ if ($settings = $settingsform->get_data()) {
     }
 }
 
+// Warn before the owner changes or deletes a public questionnaire that other questionnaires use.
+if ($uses = $questionnaire->count_public_survey_uses()) {
+    \core\notification::warning(get_string('publicsurveyinuse', 'questionnaire', $uses));
+}
+
 // Print the page header.
 $PAGE->set_title(get_string('editingquestionnaire', 'questionnaire'));
 $PAGE->set_heading(format_string($course->fullname));

@@ -535,6 +535,7 @@ $string['progresshelp_help'] = 'Move on to the next page to fill up the progress
 $string['public'] = 'Public';
 $string['publiccopy'] = 'Copy:';
 $string['publicoriginal'] = 'Original:';
+$string['publicsurveyinuse'] = 'Other questionnaires using this public questionnaire: {$a}. If you delete this activity, they lose its questions, and their responses can no longer be viewed.';
 $string['qtype'] = 'Type';
 $string['qtype_help'] = 'Select whether users will be allowed to respond once, daily, weekly, monthly or an unlimited number of times (many).';
 $string['qtypedaily'] = 'respond daily';

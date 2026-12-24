@@ -562,6 +562,20 @@ class questionnaire {
     }
 
     /**
+     * How many other questionnaires use this questionnaire's public survey, when this is the original.
+     *
+     * Deleting the original also deletes the survey, so those questionnaires lose their questions.
+     *
+     * @return int 0 when this is not the original of a public survey.
+     */
+    public function count_public_survey_uses(): int {
+        if (!$this->survey_is_public_master()) {
+            return 0;
+        }
+        return questionnaire_record::count_others_for_survey($this->surveyid(), $this->id());
+    }
+
+    /**
      * True if the current course owns this survey (as opposed to using a shared public survey).
      *
      * @return bool

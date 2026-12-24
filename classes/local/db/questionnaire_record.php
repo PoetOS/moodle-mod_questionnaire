@@ -144,6 +144,17 @@ class questionnaire_record extends \core\persistent {
     }
 
     /**
+     * Count the questionnaires linked to the given survey, other than the given one.
+     *
+     * @param int $surveyid
+     * @param int $exceptid The questionnaire to leave out.
+     * @return int
+     */
+    public static function count_others_for_survey(int $surveyid, int $exceptid): int {
+        return static::count_records_select('sid = :sid AND id <> :id', ['sid' => $surveyid, 'id' => $exceptid]);
+    }
+
+    /**
      * Create a new questionnaire record from mod_form data.
      *
      * @param stdClass $formdata Form data from mod_form.

@@ -334,4 +334,34 @@ final class viewpage_test extends \advanced_testcase {
         );
         $this->assertStringContainsString('<ul class="info list-unstyled">', $html);
     }
+
+    /**
+     * Staff who manage the original of a public questionnaire are warned when other questionnaires use it; students are
+     * not, and there is no warning while nothing else uses it.
+     */
+    public function test_public_survey_warning(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $questionnaire = $this->build_questionnaire();
+        $sid = $questionnaire->surveyid();
+        $DB->set_field('questionnaire_survey', 'realm', 'public', ['id' => $sid]);
+        $teacherid = $this->login_as('editingteacher');
+
+        $questionnaire = questionnaire::from_instanceid($questionnaire->id());
+        $this->assertNull($this->export($questionnaire, $teacherid)->warning);
+
+        $generator = $this->getDataGenerator();
+        $copy = $generator->get_plugin_generator('mod_questionnaire')
+            ->create_questionnaire(['course' => $generator->create_course()->id]);
+        $DB->set_field('questionnaire', 'sid', $sid, ['id' => $copy->id()]);
+
+        $expected = get_string('publicsurveyinuse', 'questionnaire', 1);
+        $data = $this->export($questionnaire, $teacherid);
+        $this->assertSame($expected, $data->warning);
+        $html = $this->renderer()->render(new viewpage($questionnaire, $teacherid, 0));
+        $this->assertStringContainsString('<div class="alert alert-warning mb-3" role="alert">' . s($expected) . '</div>', $html);
+
+        $studentid = $this->login_as('student');
+        $this->assertNull($this->export($questionnaire, $studentid)->warning);
+    }
 }
