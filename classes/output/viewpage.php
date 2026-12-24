@@ -72,6 +72,7 @@ class viewpage implements \renderable, \templatable {
 
         $data = new stdClass();
         $data->message = $accessmessage ?? $this->empty_survey_message();
+        $data->warning = $this->public_survey_warning();
         $data->actions = $this->actions($accessmessage);
         $data->hasactions = !empty($data->actions);
         $data->info = $this->info_lines($accessmessage);
@@ -90,6 +91,19 @@ class viewpage implements \renderable, \templatable {
             return get_string('noneinuse', 'questionnaire');
         }
         return null;
+    }
+
+    /**
+     * The warning that other questionnaires use this public survey, shown to staff who manage its settings.
+     *
+     * @return string|null
+     */
+    private function public_survey_warning(): ?string {
+        if (!$this->questionnaire->capabilities()->can_edit_survey_settings()) {
+            return null;
+        }
+        $uses = $this->questionnaire->count_public_survey_uses();
+        return $uses ? get_string('publicsurveyinuse', 'questionnaire', $uses) : null;
     }
 
     /**

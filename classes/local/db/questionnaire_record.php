@@ -144,6 +144,15 @@ class questionnaire_record extends \core\persistent {
     }
 
     /**
+     * Count the other questionnaires linked to this questionnaire's survey, in any course.
+     *
+     * @return int
+     */
+    public function count_others_for_survey(): int {
+        return static::count_records_select('sid = :sid AND id <> :id', ['sid' => $this->get('sid'), 'id' => $this->get('id')]);
+    }
+
+    /**
      * Create a new questionnaire record from mod_form data.
      *
      * @param stdClass $formdata Form data from mod_form.

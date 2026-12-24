@@ -93,6 +93,23 @@ final class questionnaire_record_test extends \advanced_testcase {
     }
 
     /**
+     * count_others_for_survey() counts the other questionnaires using the survey, in any course.
+     */
+    public function test_count_others_for_survey(): void {
+        $this->resetAfterTest();
+        $sid = 7503;
+
+        $original = new questionnaire_record($this->make_questionnaire(11, $sid, 'Original'));
+        $this->assertSame(0, $original->count_others_for_survey());
+
+        $copy = new questionnaire_record($this->make_questionnaire(22, $sid, 'Copy'));
+        $this->make_questionnaire(33, $sid, 'Another copy');
+        $this->make_questionnaire(11, 7504, 'Other survey');
+        $this->assertSame(2, $original->count_others_for_survey());
+        $this->assertSame(2, $copy->count_others_for_survey());
+    }
+
+    /**
      * create_from_formdata() creates a new questionnaire row from a stdClass.
      */
     public function test_create_from_formdata(): void {
