@@ -28,6 +28,7 @@
 
     Context variables required for this template:
     * message - string|null: Why the user cannot answer, or that there are no questions (plain text).
+    * warning - string|null: For staff, that other questionnaires use this public questionnaire (plain text).
     * hasactions - bool: Whether any action buttons are offered.
     * actions - array: Action buttons, each with url and label.
     * hasinfo - bool: Whether any information lines are shown.
@@ -37,6 +38,7 @@
     Example context (json):
     {
         "message": null,
+        "warning": null,
         "hasactions": true,
         "actions": [
             {"url": "https://example.com/mod/questionnaire/complete.php?id=2", "label": "Answer the questions..."},
@@ -48,6 +50,9 @@
     }
 }}
 <div class="mod_questionnaire_viewpage">
+    {{#warning}}
+    <div class="alert alert-warning mb-3" role="alert">{{warning}}</div>
+    {{/warning}}
     {{#message}}
     <div class="message mb-3">{{message}}</div>
     {{/message}}

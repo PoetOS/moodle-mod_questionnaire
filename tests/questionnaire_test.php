@@ -272,6 +272,54 @@ final class questionnaire_test extends \advanced_testcase {
     }
 
     /**
+     * Asserts count_public_survey_uses() counts the other questionnaires using the survey, only for the original of a
+     * public survey.
+     *
+     * @covers \mod_questionnaire\questionnaire::count_public_survey_uses
+     */
+    public function test_count_public_survey_uses(): void {
+        global $DB;
+        $this->resetAfterTest();
+
+        $generator = $this->getDataGenerator();
+        $qgenerator = $generator->get_plugin_generator('mod_questionnaire');
+        $original = $qgenerator->create_questionnaire(['course' => $generator->create_course()->id]);
+        $sid = $original->surveyid();
+        $copy = $qgenerator->create_questionnaire(['course' => $generator->create_course()->id]);
+        $DB->set_field('questionnaire', 'sid', $sid, ['id' => $copy->id()]);
+
+        // A private survey has no other uses to warn about.
+        $this->assertSame(0, questionnaire::from_instanceid($original->id())->count_public_survey_uses());
+
+        $DB->set_field('questionnaire_survey', 'realm', 'public', ['id' => $sid]);
+        $this->assertSame(1, questionnaire::from_instanceid($original->id())->count_public_survey_uses());
+        // The copy is not the original, so deleting it does not affect anyone else.
+        $this->assertSame(0, questionnaire::from_instanceid($copy->id())->count_public_survey_uses());
+    }
+
+    /**
+     * Asserts public_realm_locked() is true only for the original of a public survey that another questionnaire uses.
+     *
+     * @covers \mod_questionnaire\questionnaire::public_realm_locked
+     */
+    public function test_public_realm_locked(): void {
+        global $DB;
+        $this->resetAfterTest();
+
+        $generator = $this->getDataGenerator();
+        $qgenerator = $generator->get_plugin_generator('mod_questionnaire');
+        $original = $qgenerator->create_questionnaire(['course' => $generator->create_course()->id]);
+        $sid = $original->surveyid();
+        $DB->set_field('questionnaire_survey', 'realm', 'public', ['id' => $sid]);
+        $this->assertFalse(questionnaire::from_instanceid($original->id())->public_realm_locked());
+
+        $copy = $qgenerator->create_questionnaire(['course' => $generator->create_course()->id]);
+        $DB->set_field('questionnaire', 'sid', $sid, ['id' => $copy->id()]);
+        $this->assertTrue(questionnaire::from_instanceid($original->id())->public_realm_locked());
+        $this->assertFalse(questionnaire::from_instanceid($copy->id())->public_realm_locked());
+    }
+
+    /**
      * Asserts is_survey_owner() returns true when questionnaire and survey share course.
      *
      * @covers \mod_questionnaire\questionnaire::is_survey_owner

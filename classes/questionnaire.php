@@ -562,6 +562,32 @@ class questionnaire {
     }
 
     /**
+     * How many other questionnaires use this questionnaire's public survey, when this is the original.
+     *
+     * Deleting the original also deletes the survey, so those questionnaires lose their questions.
+     *
+     * @return int 0 when this is not the original of a public survey.
+     */
+    public function count_public_survey_uses(): int {
+        if (!$this->survey_is_public_master()) {
+            return 0;
+        }
+        return $this->modulerecord?->count_others_for_survey() ?? 0;
+    }
+
+    /**
+     * True if the survey must stay public: this is the original of a public survey that other questionnaires use.
+     *
+     * Making it private would hide their responses from this course, and making it a template would stop their users
+     * answering.
+     *
+     * @return bool
+     */
+    public function public_realm_locked(): bool {
+        return $this->count_public_survey_uses() > 0;
+    }
+
+    /**
      * True if the current course owns this survey (as opposed to using a shared public survey).
      *
      * @return bool

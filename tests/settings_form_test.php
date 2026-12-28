@@ -97,4 +97,42 @@ final class settings_form_test extends \advanced_testcase {
             $this->assertEquals(get_string('invalidurl', 'error'), $errors['thankspage']);
         }
     }
+
+    /**
+     * The type field is frozen, with a note, while other questionnaires use the public questionnaire.
+     */
+    public function test_definition_freezes_realm_of_used_public_survey(): void {
+        global $DB, $PAGE;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+        $qgenerator = $generator->get_plugin_generator('mod_questionnaire');
+        $original = $qgenerator->create_questionnaire(['course' => $generator->create_course()->id]);
+        $DB->set_field('questionnaire_survey', 'realm', 'public', ['id' => $original->surveyid()]);
+        $PAGE->set_context($original->context());
+
+        $questionnaire = questionnaire::from_instanceid($original->id());
+        $mform = $this->form_elements($questionnaire);
+        $this->assertFalse($mform->getElement('realm')->isFrozen());
+        $this->assertFalse($mform->elementExists('realmlocked'));
+
+        $copy = $qgenerator->create_questionnaire(['course' => $generator->create_course()->id]);
+        $DB->set_field('questionnaire', 'sid', $original->surveyid(), ['id' => $copy->id()]);
+        $questionnaire = questionnaire::from_instanceid($original->id());
+        $mform = $this->form_elements($questionnaire);
+        $this->assertTrue($mform->getElement('realm')->isFrozen());
+        $this->assertTrue($mform->elementExists('realmlocked'));
+    }
+
+    /**
+     * Build the settings form for the questionnaire and return its QuickForm.
+     *
+     * @param questionnaire $questionnaire
+     * @return \MoodleQuickForm
+     */
+    private function form_elements(questionnaire $questionnaire): \MoodleQuickForm {
+        $form = new settings_form('qsettings.php', ['questionnaire' => $questionnaire]);
+        return (new \ReflectionProperty(\moodleform::class, '_form'))->getValue($form);
+    }
 }
