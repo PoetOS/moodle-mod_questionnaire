@@ -58,6 +58,7 @@ $capabilities = [
     ],
     // Ability to view individual responses to the questionnaire.
     'mod/questionnaire:viewsingleresponse' => [
+        'riskbitmask' => RISK_PERSONAL,
         'captype' => 'read',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
@@ -68,6 +69,7 @@ $capabilities = [
     ],
     // Receive a notificaton for every submission.
     'mod/questionnaire:submissionnotification' => [
+        'riskbitmask' => RISK_PERSONAL,
         'captype' => 'read',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
@@ -78,6 +80,7 @@ $capabilities = [
     ],
     // Ability to download responses in a CSV file.
     'mod/questionnaire:downloadresponses' => [
+        'riskbitmask' => RISK_PERSONAL,
         'captype' => 'read',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
@@ -148,6 +151,7 @@ $capabilities = [
     // Subject to constraints on whether responses can be viewed whilst
     // questionnaire still open or user has not yet responded themselves.
     'mod/questionnaire:readallresponses' => [
+        'riskbitmask' => RISK_PERSONAL,
         'captype' => 'read',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
@@ -159,6 +163,7 @@ $capabilities = [
     ],
     // Ability to read others's responses without the above checks.
     'mod/questionnaire:readallresponseanytime' => [
+        'riskbitmask' => RISK_PERSONAL,
         'captype' => 'read',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
