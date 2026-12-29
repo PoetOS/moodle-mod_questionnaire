@@ -311,6 +311,40 @@ final class responsetype_test extends \advanced_testcase {
     }
 
     /**
+     * Values that are not Yes/No answers.
+     *
+     * @return array
+     */
+    public static function invalid_boolean_provider(): array {
+        return [
+            'other letter' => ['x'],
+            'word' => ['yes'],
+            'upper case' => ['Y'],
+            'empty' => [''],
+        ];
+    }
+
+    /**
+     * boolean::answers_from_webform() ignores any value other than 'y' or 'n'.
+     *
+     * @dataProvider invalid_boolean_provider
+     * @param string $value
+     */
+    public function test_answers_from_webform_boolean_invalid(string $value): void {
+        $question = $this->question_stub(7);
+        $this->assertSame([], boolean::answers_from_webform((object)['rid' => 99, 'q7' => $value], $question));
+    }
+
+    /**
+     * boolean::answers_from_webform() keeps a 'n' answer.
+     */
+    public function test_answers_from_webform_boolean_no(): void {
+        $answers = boolean::answers_from_webform((object)['rid' => 99, 'q7' => 'n'], $this->question_stub(7));
+        $this->assertCount(1, $answers);
+        $this->assertSame('n', reset($answers)->choiceid);
+    }
+
+    /**
      * text::answers_from_webform() captures the free-form value when present.
      */
     public function test_answers_from_webform_text(): void {

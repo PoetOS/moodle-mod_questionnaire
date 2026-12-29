@@ -61,4 +61,14 @@ class response_bool_record extends \core\persistent {
     public static function get_for_response(int $responseid): array {
         return static::get_records(['responseid' => $responseid]);
     }
+
+    /**
+     * Only 'y' and 'n' are valid answers.
+     *
+     * @param string $value
+     * @return true|\lang_string
+     */
+    protected function validate_choiceid($value) {
+        return (($value === 'y') || ($value === 'n')) ? true : new \lang_string('invaliddata', 'error');
+    }
 }
