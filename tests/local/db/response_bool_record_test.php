@@ -52,4 +52,23 @@ final class response_bool_record_test extends \advanced_testcase {
         $this->assertCount(2, response_bool_record::get_for_response($rid));
         $this->assertCount(0, response_bool_record::get_for_response(99999));
     }
+
+    /**
+     * Only 'y' and 'n' pass validation.
+     */
+    public function test_choiceid_validation(): void {
+        $this->resetAfterTest();
+        foreach (['y', 'n'] as $value) {
+            $record = new response_bool_record(0, (object)['responseid' => 1, 'questionid' => 1, 'choiceid' => $value]);
+            $this->assertTrue($record->is_valid(), $value);
+        }
+        foreach (['x', 'Y', 'yes'] as $value) {
+            $record = new response_bool_record(0, (object)['responseid' => 1, 'questionid' => 1, 'choiceid' => $value]);
+            $this->assertFalse($record->is_valid(), $value);
+            $this->assertArrayHasKey('choiceid', $record->get_errors());
+        }
+
+        $this->expectException(\core\invalid_persistent_exception::class);
+        (new response_bool_record(0, (object)['responseid' => 1, 'questionid' => 1, 'choiceid' => 'x']))->create();
+    }
 }

@@ -43,18 +43,21 @@ class boolean extends responsetype {
     /**
      * Provide an array of answer objects from web form data for the question.
      *
+     * Only 'y' and 'n' are answers; any other value is treated as no answer.
+     *
      * @param \stdClass $responsedata All of the responsedata as an object.
      * @param \mod_questionnaire\local\question\question $question
      * @return array \mod_questionnaire\local\response\answer\answer An array of answer objects.
      */
     public static function answers_from_webform($responsedata, $question) {
         $answers = [];
-        if (isset($responsedata->{'q' . $question->id()}) && !empty($responsedata->{'q' . $question->id()})) {
+        $value = $responsedata->{'q' . $question->id()} ?? '';
+        if (($value === 'y') || ($value === 'n')) {
             $record = new \stdClass();
             $record->responseid = $responsedata->rid;
             $record->questionid = $question->id();
-            $record->choiceid = $responsedata->{'q' . $question->id()};
-            $record->value = $responsedata->{'q' . $question->id()};
+            $record->choiceid = $value;
+            $record->value = $value;
             $answers[] = answer\answer::create_from_data($record);
         }
         return $answers;
