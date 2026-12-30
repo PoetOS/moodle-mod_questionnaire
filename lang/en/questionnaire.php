@@ -738,6 +738,7 @@ $string['undefinedquestiontype'] = 'Undefined question type!';
 $string['unknown'] = 'Unknown';
 $string['unknownaction'] = 'Unknown questionnaire action specified...';
 $string['unlimited'] = 'Unlimited';
+$string['upgradetooold'] = 'This questionnaire version cannot be upgraded directly. Upgrade to a release of the plugin from {$a} to 5.3.3 first.';
 $string['url'] = 'Confirmation URL';
 $string['url_help'] = 'The URL to which a user is redirected after completing this questionnaire.';
 $string['useprivate'] = 'Copy existing';
